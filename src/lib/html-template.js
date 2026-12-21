@@ -30,7 +30,8 @@ function renderNavigationItems(navigationItems) {
 
   const itemsHtml = navigationItems
     .map((item) => {
-      const levelClass = item.level === 3 ? " nav-item-level-3" : " nav-item-level-2";
+      const levelClass =
+        item.level === 3 ? " nav-item-level-3" : " nav-item-level-2";
       return `          <li class="nav-item${levelClass}"><a class="nav-link" href="#${escapeHtml(item.id)}">${escapeHtml(item.text)}</a></li>`;
     })
     .join("\n");
@@ -46,7 +47,9 @@ function renderBlogPage(pageModel, options) {
   const copyrightYear = settings.copyrightYear || new Date().getFullYear();
   const stylesheetPath = buildAssetPath(relativeRoot, "assets/site.css");
   const homePath = buildAssetPath(relativeRoot, "index.html");
-  const navigationMarkup = renderNavigationItems(pageModel.navigationItems || []);
+  const navigationMarkup = renderNavigationItems(
+    pageModel.navigationItems || [],
+  );
 
   return `<!doctype html>
 <html lang="en">
@@ -103,15 +106,17 @@ function renderIndexPage(entries, options) {
   const stylesheetPath = buildAssetPath(relativeRoot, "assets/site.css");
   const homePath = buildAssetPath(relativeRoot, "index.html");
 
-  const entriesMarkup = entries && entries.length > 0
-    ? `        <ul class="toc-list">\n${entries
-        .map((entry) => {
-          const label = entry.title || entry.relativeDirectory || "Untitled";
-          const href = entry.urlPath || `${entry.relativeDirectory}/index.html`;
-          return `          <li class="toc-item"><a class="toc-link" href="${escapeHtml(href)}">${escapeHtml(label)}</a><span class="toc-path">${escapeHtml(entry.relativeDirectory || "")}</span></li>`;
-        })
-        .join("\n")}\n        </ul>`
-    : '        <p class="empty-state">No blog entries found yet.</p>';
+  const entriesMarkup =
+    entries && entries.length > 0
+      ? `        <ul class="toc-list">\n${entries
+          .map((entry) => {
+            const label = entry.title || entry.relativeDirectory || "Untitled";
+            const href =
+              entry.urlPath || `${entry.relativeDirectory}/index.html`;
+            return `          <li class="toc-item"><a class="toc-link" href="${escapeHtml(href)}">${escapeHtml(label)}</a><span class="toc-path">${escapeHtml(entry.relativeDirectory || "")}</span></li>`;
+          })
+          .join("\n")}\n        </ul>`
+      : '        <p class="empty-state">No blog entries found yet.</p>';
 
   return `<!doctype html>
 <html lang="en">
@@ -135,7 +140,7 @@ function renderIndexPage(entries, options) {
           <header class="article-header">
             <p class="article-eyebrow">Table of contents</p>
             <h1 class="article-title">${escapeHtml(siteTitle)}</h1>
-            <p class="article-intro">Browse generated blog pages from the content directory.</p>
+            <p class="article-intro">Browse all blog pages.</p>
           </header>
           <div class="article-content">
 ${entriesMarkup}
