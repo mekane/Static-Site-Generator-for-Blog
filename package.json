@@ -1,0 +1,12 @@
+{
+  "name": "mek-blog-generator",
+  "version": "1.0.0",
+  "description": "A utility to generate static html files from source .md files for my blog",
+  "license": "ISC",
+  "author": "Marty Kane",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

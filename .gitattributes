@@ -1,0 +1,7 @@
+content/**/img/*.avif filter=lfs diff=lfs merge=lfs -text
+content/**/img/*.gif filter=lfs diff=lfs merge=lfs -text
+content/**/img/*.heic filter=lfs diff=lfs merge=lfs -text
+content/**/img/*.jpeg filter=lfs diff=lfs merge=lfs -text
+content/**/img/*.jpg filter=lfs diff=lfs merge=lfs -text
+content/**/img/*.png filter=lfs diff=lfs merge=lfs -text
+content/**/img/*.webp filter=lfs diff=lfs merge=lfs -text
