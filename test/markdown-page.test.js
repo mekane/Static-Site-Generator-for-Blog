@@ -75,6 +75,73 @@ test("parseMarkdownPage renders markdown content and injects heading ids", () =>
   assert.match(page.contentHtml, /<h3 id="setup-notes">Setup Notes<\/h3>/);
   assert.match(page.contentHtml, /<em>solo<\/em>/);
   assert.match(page.contentHtml, /<li>Mission 1<\/li>/);
-  assert.match(page.contentHtml, /<img src="img\/ship.jpg" alt="Ship" title="ISS Vanguard">/);
-  assert.match(page.contentHtml, /<img src="https:\/\/example.com\/photo.png" alt="Remote" title="Remote">/);
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="img\/ship.jpg" alt="Ship" title="ISS Vanguard"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="https:\/\/example.com\/photo.png" alt="Remote" title="Remote"><\/p>/
+  );
+});
+
+test("parseMarkdownPage applies image size and alignment attributes", () => {
+  const markdown = [
+    "# Images",
+    "",
+    '![Small](img/small.jpg){: .sm }',
+    "",
+    '![Medium](img/med.jpg "Medium"){: .medium .left }',
+    "",
+    '![Large](img/large.jpg){: size="large" align="right" flow="wrap" }',
+    "",
+    '![Default](https://example.com/pic.png){: align="CENTER" }',
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="img\/small.jpg" alt="Small" class="image-size-small"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-left image-flow-break"><img src="img\/med.jpg" alt="Medium" title="Medium" class="image-size-medium"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-right image-flow-wrap"><img src="img\/large.jpg" alt="Large" class="image-size-large"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="https:\/\/example.com\/pic.png" alt="Default"><\/p>/
+  );
+});
+
+test("parseMarkdownPage supports flow aliases and keeps unknown image attributes safe", () => {
+  const markdown = [
+    "# Images",
+    "",
+    '![Wrap](img/wrap.jpg){: .lg .left .flow }',
+    "",
+    '![Break](img/break.jpg){: .right .nowrap width="med" }',
+    "",
+    '![Unknown](img/ok.jpg){: .mystery align="left" foo="bar" }',
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-left image-flow-wrap"><img src="img\/wrap.jpg" alt="Wrap" class="image-size-large"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-right image-flow-break"><img src="img\/break.jpg" alt="Break" class="image-size-medium"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-left image-flow-break"><img src="img\/ok.jpg" alt="Unknown"><\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /mystery|foo="bar"/);
 });

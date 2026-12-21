@@ -280,6 +280,63 @@ a:focus-visible {
   border: 1px solid var(--border);
 }
 
+.article-content .image-block {
+  margin: 0 0 1rem;
+}
+
+.article-content .image-block img {
+  display: block;
+  height: auto;
+}
+
+.article-content .image-align-center img {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.article-content .image-align-left.image-flow-break img {
+  margin-right: auto;
+}
+
+.article-content .image-align-right.image-flow-break img {
+  margin-left: auto;
+}
+
+.article-content .image-align-left.image-flow-wrap {
+  float: left;
+  margin: 0 1rem 0.75rem 0;
+  max-width: 100%;
+}
+
+.article-content .image-align-right.image-flow-wrap {
+  float: right;
+  margin: 0 0 0.75rem 1rem;
+  max-width: 100%;
+}
+
+.article-content .image-align-left.image-flow-wrap img,
+.article-content .image-align-right.image-flow-wrap img {
+  margin: 0;
+}
+
+.article-content img.image-size-small {
+  width: min(160px, 100%);
+}
+
+.article-content img.image-size-medium {
+  width: min(320px, 100%);
+}
+
+.article-content img.image-size-large {
+  width: min(960px, 100%);
+}
+
+.article-content::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
 .article-content table {
   width: 100%;
   border-collapse: collapse;

@@ -1,0 +1,396 @@
+# Spec: Kramdown-Style Image Size and Alignment Extension
+
+## Status
+
+- Status: Draft
+- Related requirement: support author-controlled image sizing and alignment in Markdown content
+- Current image syntax already supported: `![Alt text](image-url "Optional hover title")`
+
+## Goal
+
+Allow authors to specify predictable image size and alignment using a Kramdown-style inline attribute list (IAL) attached to a Markdown image.
+
+This extension adds layout control without changing existing Markdown image meaning.
+
+## Non-Goals
+
+- Full Kramdown compatibility.
+- Arbitrary CSS in Markdown attributes.
+- Image cropping, captions, or responsive `srcset` generation.
+
+## Syntax
+
+Authors may append a Kramdown-style attribute list immediately after a Markdown image:
+
+```md
+![Alt text](img/photo.jpg "Optional title"){: .small .center }
+```
+
+General form:
+
+```md
+![alt](source "optional title"){: <size-token> <alignment-token> <flow-token> }
+```
+
+Rules:
+
+- The attribute list must start with `{:`.
+- The attribute list must end with `}`.
+- The attribute list should appear immediately after the image token; optional whitespace between the image and `{:` is allowed.
+- Only image tokens are supported by this extension.
+- The existing Markdown image syntax remains valid with or without an attribute list.
+- Unknown tokens are ignored for layout purposes.
+
+## Supported Size Options
+
+The following size tokens are accepted:
+
+| Token | Aliases | Rendered width |
+| --- | --- | --- |
+| `small` | `sm` | `160px` |
+| `medium` | `med` | `320px` |
+| `large` | `lg` | `960px` |
+
+No recognized size token means the image keeps its default full-size behavior.
+
+Accepted class forms:
+
+```md
+![Ship](img/ship.jpg){: .small }
+![Ship](img/ship.jpg){: .sm }
+![Ship](img/ship.jpg){: .medium }
+![Ship](img/ship.jpg){: .med }
+![Ship](img/ship.jpg){: .large }
+![Ship](img/ship.jpg){: .lg }
+```
+
+Accepted attribute forms:
+
+```md
+![Ship](img/ship.jpg){: size="small" }
+![Ship](img/ship.jpg){: width="med" }
+```
+
+Accepted attribute names for size presets: `size` and `width`.
+Accepted attribute values: `small`, `sm`, `medium`, `med`, `large`, `lg`.
+
+## Supported Alignment Options
+
+Alignment controls where the image sits. The default alignment is `center`.
+
+| Token | Meaning |
+| --- | --- |
+| `center` | Center the image (default when no alignment is specified) |
+| `left` | Align the image to the left |
+| `right` | Align the image to the right |
+
+Accepted class forms:
+
+```md
+![Ship](img/ship.jpg){: .center }
+![Ship](img/ship.jpg){: .left }
+![Ship](img/ship.jpg){: .right }
+```
+
+Accepted attribute form:
+
+```md
+![Ship](img/ship.jpg){: align="left" }
+```
+
+Accepted `align` values: `center`, `left`, `right`.
+
+## Text Flow Options (Left/Right Only)
+
+For `left` and `right` aligned images, authors can choose whether following text breaks below the image or flows alongside it.
+
+| Token | Aliases | Meaning |
+| --- | --- | --- |
+| `break` | `no-wrap`, `nowrap` | Text starts below the image (no wrap) |
+| `wrap` | `flow`, `inline` | Text flows alongside the image |
+
+Rules:
+
+- `wrap`/`flow` and `break`/`no-wrap` only apply when alignment is `left` or `right`.
+- If alignment is `center`, flow tokens are ignored.
+- If alignment is `left` or `right` and no flow token is provided, default to `break` (safer, no unexpected wrapping).
+- If both wrap and break tokens are present, the last recognized token wins.
+
+Accepted class forms:
+
+```md
+![Ship](img/ship.jpg){: .left .wrap }
+![Ship](img/ship.jpg){: .right .flow }
+![Ship](img/ship.jpg){: .left .break }
+![Ship](img/ship.jpg){: .right .no-wrap }
+```
+
+Accepted attribute form:
+
+```md
+![Ship](img/ship.jpg){: align="left" flow="wrap" }
+![Ship](img/ship.jpg){: align="right" flow="break" }
+```
+
+Accepted `flow` values: `wrap`, `flow`, `inline`, `break`, `no-wrap`, `nowrap`.
+
+## Default Behavior
+
+- No size token: image uses its existing default/full size.
+- No alignment token: image is centered.
+- Left/right with no flow token: text breaks below the image.
+- Images always render inside a surrounding paragraph/block wrapper so alignment is consistent.
+
+## Examples
+
+Default (centered, full size):
+
+```md
+![Cruise ship](img/ship.jpg "Royal Caribbean")
+```
+
+Small centered image:
+
+```md
+![Cruise ship](img/ship.jpg "Royal Caribbean"){: .small }
+```
+
+Medium left-aligned image with text below:
+
+```md
+![Cruise ship](img/ship.jpg "Royal Caribbean"){: .med .left }
+```
+
+Medium left-aligned image with text flowing alongside:
+
+```md
+![Cruise ship](img/ship.jpg "Royal Caribbean"){: .med .left .wrap }
+```
+
+Large right-aligned image with text flowing alongside:
+
+```md
+![Cruise ship](img/ship.jpg "Royal Caribbean"){: .large .right .flow }
+```
+
+Explicit attribute form:
+
+```md
+![Cruise ship](img/ship.jpg "Royal Caribbean"){: size="small" align="right" flow="break" }
+```
+
+## Rendering Rules
+
+- Every rendered Markdown image is wrapped in a `<p>` block with image-layout classes.
+- The wrapper always includes a base class such as `image-block`.
+- The wrapper always includes an alignment class:
+  - `image-align-center`
+  - `image-align-left`
+  - `image-align-right`
+- For left/right alignment, the wrapper includes a flow class:
+  - `image-flow-break`
+  - `image-flow-wrap`
+- Center alignment does not need a flow class.
+- Recognized size tokens add a class to the `<img>` element:
+  - `image-size-small`
+  - `image-size-medium`
+  - `image-size-large`
+- No recognized size token means no size class is added to the image.
+- The image `src`, `alt`, and `title` behavior remains unchanged.
+- Local `img/` paths and external URLs continue to work.
+
+### Example rendered HTML
+
+Default centered image:
+
+```html
+<p class="image-block image-align-center">
+  <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean">
+</p>
+```
+
+Small centered image:
+
+```html
+<p class="image-block image-align-center">
+  <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean" class="image-size-small">
+</p>
+```
+
+Left-aligned image with text breaking below:
+
+```html
+<p class="image-block image-align-left image-flow-break">
+  <img src="img/ship.jpg" alt="Cruise ship" class="image-size-medium">
+</p>
+```
+
+Right-aligned image with text flowing alongside:
+
+```html
+<p class="image-block image-align-right image-flow-wrap">
+  <img src="img/ship.jpg" alt="Cruise ship" class="image-size-medium">
+</p>
+```
+
+## CSS Rules
+
+Add/adjust rules in `src/styles/site.css`:
+
+```css
+.article-content .image-block {
+  margin: 0 0 1rem;
+}
+
+.article-content .image-block img {
+  display: block;
+  height: auto;
+}
+
+.article-content .image-align-center img {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.article-content .image-align-left.image-flow-break img {
+  margin-right: auto;
+}
+
+.article-content .image-align-right.image-flow-break img {
+  margin-left: auto;
+}
+
+.article-content .image-align-left.image-flow-wrap {
+  float: left;
+  margin: 0 1rem 0.75rem 0;
+  max-width: 100%;
+}
+
+.article-content .image-align-right.image-flow-wrap {
+  float: right;
+  margin: 0 0 0.75rem 1rem;
+  max-width: 100%;
+}
+
+.article-content .image-align-left.image-flow-wrap img,
+.article-content .image-align-right.image-flow-wrap img {
+  margin: 0;
+}
+
+.article-content img.image-size-small {
+  width: min(160px, 100%);
+}
+
+.article-content img.image-size-medium {
+  width: min(320px, 100%);
+}
+
+.article-content img.image-size-large {
+  width: min(960px, 100%);
+}
+
+.article-content::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+```
+
+Notes:
+
+- `min(..., 100%)` preserves the requested width on large screens while preventing overflow on small screens.
+- Wrapping uses floats so following text can flow alongside left/right images.
+- The article clearfix prevents floated images from escaping the content area.
+- Existing `img { max-width: 100%; height: auto; }` behavior remains compatible.
+
+## Parsing and Implementation Notes
+
+### Preferred implementation approach
+
+Implement this as a small project-specific Markdown extension in the rendering pipeline, not as a new dependency.
+
+Suggested approach:
+
+1. Extend `src/lib/markdown-page.js` so image rendering detects supported image IAL tokens.
+2. Parse only the limited IAL subset needed for size, alignment, and flow presets.
+3. Emit a paragraph wrapper with alignment/flow classes and an `<img>` with optional size class.
+4. Keep default `marked` behavior for everything else.
+
+### Parsing details
+
+- Match Markdown image syntax followed by an optional IAL:
+  - `![alt](src "title"){: .small .left .wrap }`
+  - `![alt](src){: size="med" align="right" flow="break" }`
+- Token matching is case-insensitive.
+- Supported categories:
+  - size: `small|sm|medium|med|large|lg`
+  - alignment: `center|left|right`
+  - flow: `wrap|flow|inline|break|no-wrap|nowrap`
+- If multiple tokens in the same category are present, the last recognized token wins.
+- Unknown classes/attributes in the IAL are ignored.
+- If the IAL is malformed, leave the image output unchanged and keep the original text behavior as close as practical.
+- Implementation must avoid invalid nested `<p>` tags when emitting the image wrapper.
+
+### Security/robustness constraints
+
+- Do not allow arbitrary HTML attributes from Markdown to be injected.
+- Only emit known class names listed in this spec.
+- Do not interpret arbitrary CSS values.
+- Continue escaping `alt`, `src`, and `title` values.
+
+## Test Plan
+
+Add or update unit tests in:
+
+- `test/markdown-page.test.js`
+- `test/html-template.test.js` or CSS-focused checks only if needed
+- `test/site-generator.test.js` (optional integration coverage)
+
+Required cases:
+
+- Default image with no IAL renders centered and wrapped in a paragraph.
+- `.small`, `.sm`, `.medium`, `.med`, `.large`, `.lg` map to the correct size class.
+- `size="small"` and `width="large"` forms are accepted.
+- `center`, `left`, and `right` map to the correct alignment class.
+- `align="left"` and `align="right"` forms are accepted.
+- `left` and `right` without flow default to `break`.
+- `wrap`, `flow`, `inline`, `break`, `no-wrap`, and `nowrap` map correctly.
+- `flow="wrap"` and `flow="break"` forms are accepted.
+- Center ignores flow tokens.
+- Case-insensitive tokens are accepted (for example `.Large`, `align="RIGHT"`, `flow="Wrap"`).
+- External image URLs and local `img/` paths still render correctly.
+- Optional image titles still render correctly.
+- Unknown IAL tokens do not break image rendering.
+- Multiple tokens in the same category use the last recognized token.
+
+Example test input:
+
+```md
+![Ship](img/ship.jpg "Cruise ship"){: .med .right .wrap }
+```
+
+Expected HTML fragment:
+
+```html
+<p class="image-block image-align-right image-flow-wrap"><img src="img/ship.jpg" alt="Ship" title="Cruise ship" class="image-size-medium"></p>
+```
+
+## Documentation Updates
+
+When implemented, update:
+
+- `README.md` with image sizing/alignment syntax and examples.
+- `docs/01-Requirements.md` or a follow-up requirements addendum if the feature becomes part of core content rules.
+
+## Acceptance Criteria
+
+- Authors can add Kramdown-style image IAL tokens for size and alignment.
+- Supported size tokens: `small`, `sm`, `medium`, `med`, `large`, `lg`.
+- Small images render at 160px wide, medium at 320px wide, and large at 960px wide.
+- Images without a size token render at the existing default size.
+- Images without an alignment token are centered by default.
+- Images always render inside surrounding `<p>` block markup.
+- Left and right alignment support both `break` (no text wrap) and `wrap` (text flows alongside).
+- Local and external images continue to work.
+- The feature is covered by unit tests.
+- No new NPM dependency is required.

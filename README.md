@@ -167,6 +167,35 @@ External URLs also work:
 
 Any files in an entry's `img/` directory are copied into the matching output directory.
 
+You can optionally control image size and alignment with a Kramdown-style attribute list:
+
+```markdown
+![Ship](img/ship.jpg "Optional title"){: .small }
+![Ship](img/ship.jpg){: .med .left }
+![Ship](img/ship.jpg){: size="large" align="right" flow="wrap" }
+```
+
+Supported size tokens:
+
+- `small` / `sm` = 160px wide
+- `medium` / `med` = 320px wide
+- `large` / `lg` = 960px wide
+
+If no size is provided, the image uses its default full size.
+
+Supported alignment tokens:
+
+- `center` (default)
+- `left`
+- `right`
+
+For left/right images, you can control text flow:
+
+- `break` / `no-wrap` / `nowrap` = text starts below the image (default)
+- `wrap` / `flow` / `inline` = text flows alongside the image
+
+Images are rendered inside a paragraph block with layout classes so alignment is consistent.
+
 ## Project layout
 
 ```text
