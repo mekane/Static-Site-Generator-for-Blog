@@ -10,9 +10,12 @@
     "copy": "cp -r blog ../martykane.org/.",
     "generate": "node src/cli/generate-blog.js",
     "build": "npm run generate",
+    "preview": "node src/cli/preview-blog.js",
     "test": "node --test"
   },
   "dependencies": {
-    "marked": "^18.4.2"
+    "compromise": "^14.22.0",
+    "marked": "^18.4.2",
+    "typo-js": "^2.0.0"
   }
 }

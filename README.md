@@ -18,12 +18,15 @@ Authors place Markdown and images in `content/`, run the generator, and copy the
   - a scrollable main content area;
   - a copyright footer anchored to the bottom of the layout;
   - light and dark blue palettes based on the user's system preference.
-- Uses plain JavaScript with one small runtime dependency.
+- Previews a fresh build in the default browser with `npm run preview`.
+- Flags possible spelling errors during builds with `typo-js`.
+- Flags possible person names during builds with `compromise`; places, organizations, emails, and phone numbers are not flagged.
+- Uses plain JavaScript with a small number of focused runtime dependencies.
 - Includes unit tests using Node's built-in test runner.
 
 ## Requirements
 
-- Node.js with CommonJS and `node --test` support
+- A modern Node.js version with CommonJS and `node --test` support
 - npm
 
 ## Installation
@@ -53,6 +56,52 @@ node src/cli/generate-blog.js content blog
 ```
 
 The generator reports the number of entries generated and images copied when it completes.
+
+### Preview the built site
+
+```bash
+npm run preview
+```
+
+This forces a fresh build and opens `blog/index.html` in your default browser. The preview command uses Node built-ins and does not add a browser-launching dependency.
+
+### Build check options
+
+The generator supports these options:
+
+```text
+--skip-spellcheck   Skip the spellcheck scan.
+--fail-on-spellcheck
+                    Fail without writing output if spellcheck warnings are found.
+--skip-pii          Skip the person-name scan.
+--fail-on-pii       Fail without writing output if person-name warnings are found.
+--help, -h          Show help.
+```
+
+Examples:
+
+```bash
+npm run generate -- --skip-spellcheck
+npm run generate -- --fail-on-pii
+node src/cli/generate-blog.js content blog --skip-spellcheck --skip-pii
+```
+
+Warnings are printed in two separate sections at the end of the build log. By default, warnings do not stop output from being written. A `--fail-on-...` flag stops the build before `blog/` is changed when that scanner finds warnings.
+
+The skip and fail options for the same scanner are mutually exclusive.
+
+### Ignore files
+
+Optional ignore files can be placed in the project root:
+
+```text
+spellcheck-ignore.txt
+pii-ignore.txt
+```
+
+Each file is plain text with one term per line. Blank lines are ignored, and matching is case-insensitive. For person-name ignores, a full name such as `Jane Doe` can be listed on one line.
+
+Scanners read the Markdown page text, including the page title, headings, prose, link text, and image alt text. They skip fenced code blocks, inline code, and URLs.
 
 ## Add content
 
@@ -126,12 +175,20 @@ blog/                     Generated static site (git-ignored)
 docs/                     Requirements and execution plan
 src/
   cli/
-    generate-blog.js      Command-line entry point
+    generate-blog.js      Build command-line entry point
+    preview-blog.js       Preview command-line entry point
   lib/
+    browser-launcher.js   Opens generated HTML in the default browser
+    command-line-options.js Parses and validates CLI options
     content-discovery.js  Finds Markdown entries
-    markdown-page.js      Parses Markdown and builds page data
     html-template.js      Renders HTML documents
-    site-generator.js     Coordinates generation and file output
+    ignore-list.js        Reads spellcheck and person-name ignore files
+    markdown-page.js      Parses Markdown and builds page data
+    pii-scanner.js        Detects possible person names
+    plain-text-extractor.js Converts Markdown to scanner-safe text
+    scan-report.js        Formats consolidated warning sections
+    site-generator.js     Coordinates scanning and file output
+    spellcheck-scanner.js Detects possible spelling errors
   styles/
     site.css              Shared site stylesheet
 test/                     Unit tests
@@ -143,6 +200,7 @@ test/                     Unit tests
 | --- | --- | --- |
 | `npm run generate` | `node src/cli/generate-blog.js` | Generate `blog/` from `content/` |
 | `npm run build` | `npm run generate` | Alias for generation |
+| `npm run preview` | `node src/cli/preview-blog.js` | Force a build and open the generated site |
 | `npm test` | `node --test` | Run unit tests |
 
 ## Deployment

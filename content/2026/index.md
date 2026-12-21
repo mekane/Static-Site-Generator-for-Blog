@@ -4,10 +4,8 @@
 
 I played a solo campaign of ISS Vanguard
 
-## Cruis
+## Cruise
 
-We went on a Royal Carribbean cruise with family and friends
+We went on a Royal Caribbean cruise with family and friends
 
 ## AI at work
-
-

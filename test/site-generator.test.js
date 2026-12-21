@@ -93,3 +93,105 @@ test("generateBlogSite cleans previous output contents before regenerating", () 
   assert.equal(fs.existsSync(path.join(outputRoot, "index.html")), true);
   assert.equal(fs.existsSync(path.join(outputRoot, "2026", "index.html")), true);
 });
+
+test("generateBlogSite passes plain page text and source labels to scanners", () => {
+  const tempRoot = createTemporaryDirectory();
+  const contentRoot = path.join(tempRoot, "content");
+  writeFile(
+    path.join(contentRoot, "2026", "index.md"),
+    "# Highlights of 2026\n\n## Section\n\nSome plain text."
+  );
+
+  let observedText = "";
+  let observedContext = null;
+  const piiScanner = {
+    scan(text, context) {
+      observedText = text;
+      observedContext = context;
+      return [{
+        type: "person-name",
+        value: "Jane Doe",
+        count: 1,
+      }];
+    },
+  };
+
+  const result = generateBlogSite({
+    projectRoot: tempRoot,
+    contentDirectory: "content",
+    outputDirectory: "blog",
+    piiScanner,
+  });
+
+  assert.match(observedText, /Highlights of 2026/);
+  assert.match(observedText, /Section/);
+  assert.doesNotMatch(observedText, /##/);
+  assert.deepEqual(observedContext, { source: "content/2026/index.md" });
+  assert.equal(result.blocked, false);
+  assert.equal(result.generatedEntryCount, 1);
+  assert.equal(result.piiFindings.length, 1);
+  assert.equal(result.piiFindings[0].source, "content/2026/index.md");
+  assert.equal(fs.existsSync(path.join(tempRoot, "blog", "index.html")), true);
+});
+
+test("generateBlogSite blocks all output when fail-on-spellcheck finds warnings", () => {
+  const tempRoot = createTemporaryDirectory();
+  const contentRoot = path.join(tempRoot, "content");
+  const outputRoot = path.join(tempRoot, "blog");
+
+  writeFile(path.join(contentRoot, "2026", "index.md"), "# Entry\n\nA mispelled word.");
+  writeFile(path.join(outputRoot, "stale.txt"), "keep me");
+
+  const spellcheckScanner = {
+    scan() {
+      return [{
+        type: "spelling",
+        value: "mispelled",
+        count: 1,
+        suggestions: ["misspelled"],
+      }];
+    },
+  };
+
+  const result = generateBlogSite({
+    projectRoot: tempRoot,
+    contentDirectory: "content",
+    outputDirectory: "blog",
+    spellcheckScanner,
+    failOnSpellcheck: true,
+  });
+
+  assert.equal(result.blocked, true);
+  assert.equal(result.outputChanged, false);
+  assert.equal(result.generatedEntryCount, 0);
+  assert.deepEqual(result.failureReasons, ["spellcheck warnings with --fail-on-spellcheck"]);
+  assert.equal(fs.existsSync(path.join(outputRoot, "stale.txt")), true);
+  assert.equal(fs.existsSync(path.join(outputRoot, "index.html")), false);
+  assert.equal(fs.existsSync(path.join(outputRoot, "2026", "index.html")), false);
+});
+
+test("generateBlogSite blocks all output when fail-on-pii finds a person name", () => {
+  const tempRoot = createTemporaryDirectory();
+  const contentRoot = path.join(tempRoot, "content");
+
+  writeFile(path.join(contentRoot, "2026", "index.md"), "# Entry\n\nJane Doe visited.");
+
+  const piiScanner = {
+    scan() {
+      return [{ type: "person-name", value: "Jane Doe", count: 1 }];
+    },
+  };
+
+  const result = generateBlogSite({
+    projectRoot: tempRoot,
+    contentDirectory: "content",
+    outputDirectory: "blog",
+    piiScanner,
+    failOnPii: true,
+  });
+
+  assert.equal(result.blocked, true);
+  assert.equal(result.outputChanged, false);
+  assert.deepEqual(result.failureReasons, ["person-name warnings with --fail-on-pii"]);
+  assert.equal(fs.existsSync(path.join(tempRoot, "blog")), false);
+});

@@ -3,6 +3,7 @@ const path = require("path");
 const { discoverBlogEntries } = require("./content-discovery");
 const { parseMarkdownPage } = require("./markdown-page");
 const { renderBlogPage, renderIndexPage } = require("./html-template");
+const { extractPlainTextFromMarkdown } = require("./plain-text-extractor");
 
 const DEFAULT_SITE_TITLE = "Marty's Blog";
 const DEFAULT_COPYRIGHT_OWNER = "Marty Kane";
@@ -82,7 +83,13 @@ function copyStylesheet(outputDirectoryPath) {
   return destinationPath;
 }
 
-function buildBlogEntryPage(entry, options) {
+function getSourceLabel(projectRoot, sourceMarkdownPath) {
+  return path.relative(projectRoot, sourceMarkdownPath).replace(/\\/g, "/");
+}
+
+function prepareBlogEntryPage(entry, options) {
+  const settings = options || {};
+  const projectRoot = settings.projectRoot || process.cwd();
   const markdownSource = fs.readFileSync(entry.sourceMarkdownPath, "utf8");
   const fallbackTitle = path.basename(entry.relativeDirectory) || "Untitled";
   const pageModel = parseMarkdownPage(markdownSource, { fallbackTitle });
@@ -90,16 +97,71 @@ function buildBlogEntryPage(entry, options) {
 
   const html = renderBlogPage(pageModel, {
     relativeRoot,
-    siteTitle: options.siteTitle,
-    copyrightOwner: options.copyrightOwner,
-    copyrightYear: options.copyrightYear,
+    siteTitle: settings.siteTitle,
+    copyrightOwner: settings.copyrightOwner,
+    copyrightYear: settings.copyrightYear,
   });
 
   return {
+    entry,
     title: pageModel.title,
     html,
     relativeRoot,
+    markdownSource,
+    plainText: extractPlainTextFromMarkdown(markdownSource),
+    sourceLabel: getSourceLabel(projectRoot, entry.sourceMarkdownPath),
   };
+}
+
+function buildBlogEntryPage(entry, options) {
+  const preparedPage = prepareBlogEntryPage(entry, options);
+
+  return {
+    title: preparedPage.title,
+    html: preparedPage.html,
+    relativeRoot: preparedPage.relativeRoot,
+  };
+}
+
+function collectFindings(scanner, preparedPages) {
+  if (!scanner || typeof scanner.scan !== "function") {
+    return [];
+  }
+
+  const findings = [];
+
+  for (const preparedPage of preparedPages) {
+    const pageFindings = scanner.scan(preparedPage.plainText, {
+      source: preparedPage.sourceLabel,
+    });
+
+    if (!Array.isArray(pageFindings)) {
+      continue;
+    }
+
+    for (const finding of pageFindings) {
+      findings.push({
+        ...finding,
+        source: finding.source || preparedPage.sourceLabel,
+      });
+    }
+  }
+
+  return findings;
+}
+
+function buildFailureReasons(spellcheckFindings, piiFindings, options) {
+  const failureReasons = [];
+
+  if (options.failOnSpellcheck && spellcheckFindings.length > 0) {
+    failureReasons.push("spellcheck warnings with --fail-on-spellcheck");
+  }
+
+  if (options.failOnPii && piiFindings.length > 0) {
+    failureReasons.push("person-name warnings with --fail-on-pii");
+  }
+
+  return failureReasons;
 }
 
 function generateBlogSite(options) {
@@ -112,27 +174,56 @@ function generateBlogSite(options) {
   const copyrightYear = settings.copyrightYear || new Date().getFullYear();
 
   const blogEntries = discoverBlogEntries(contentDirectoryPath);
+  const preparedPages = blogEntries.map((entry) => prepareBlogEntryPage(entry, {
+    projectRoot,
+    siteTitle,
+    copyrightOwner,
+    copyrightYear,
+  }));
+
+  const spellcheckFindings = collectFindings(settings.spellcheckScanner, preparedPages);
+  const piiFindings = collectFindings(settings.piiScanner, preparedPages);
+  const failureReasons = buildFailureReasons(spellcheckFindings, piiFindings, settings);
+  const blocked = failureReasons.length > 0;
+
+  const commonResult = {
+    contentDirectoryPath,
+    outputDirectoryPath,
+    indexOutputPath: path.join(outputDirectoryPath, "index.html"),
+    stylesheetPath: path.join(outputDirectoryPath, STYLESHEET_OUTPUT_RELATIVE_PATH),
+    scannedEntryCount: preparedPages.length,
+    spellcheckFindings,
+    piiFindings,
+    blocked,
+    failureReasons,
+  };
+
+  if (blocked) {
+    return {
+      ...commonResult,
+      generatedEntryCount: 0,
+      copiedImageFileCount: 0,
+      outputChanged: false,
+      entries: [],
+    };
+  }
+
   prepareOutputDirectory(outputDirectoryPath);
 
   const generatedEntries = [];
   let copiedImageFileCount = 0;
 
-  for (const entry of blogEntries) {
-    const renderedPage = buildBlogEntryPage(entry, {
-      siteTitle,
-      copyrightOwner,
-      copyrightYear,
-    });
-
+  for (const preparedPage of preparedPages) {
+    const entry = preparedPage.entry;
     const outputFilePath = path.join(outputDirectoryPath, entry.outputHtmlPath);
-    writeTextFile(outputFilePath, renderedPage.html);
+    writeTextFile(outputFilePath, preparedPage.html);
 
     const sourceImageDirectory = path.join(entry.sourceDirectory, "img");
     const outputImageDirectory = path.join(outputDirectoryPath, entry.relativeDirectory, "img");
     copiedImageFileCount += copyDirectoryContents(sourceImageDirectory, outputImageDirectory);
 
     generatedEntries.push({
-      title: renderedPage.title,
+      title: preparedPage.title,
       relativeDirectory: entry.relativeDirectory,
       outputHtmlPath: entry.outputHtmlPath.replace(/\\/g, "/"),
       urlPath: entry.urlPath,
@@ -150,12 +241,12 @@ function generateBlogSite(options) {
   writeTextFile(indexOutputPath, indexHtml);
 
   return {
-    contentDirectoryPath,
-    outputDirectoryPath,
-    indexOutputPath,
+    ...commonResult,
     stylesheetPath,
+    indexOutputPath,
     generatedEntryCount: generatedEntries.length,
     copiedImageFileCount,
+    outputChanged: true,
     entries: generatedEntries,
   };
 }
@@ -166,8 +257,11 @@ module.exports = {
   DEFAULT_COPYRIGHT_OWNER,
   DEFAULT_SITE_TITLE,
   buildBlogEntryPage,
+  collectFindings,
   copyDirectoryContents,
   generateBlogSite,
   getRelativeRootFromOutputDirectory,
+  getSourceLabel,
+  prepareBlogEntryPage,
   prepareOutputDirectory,
 };
