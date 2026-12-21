@@ -2,6 +2,9 @@
 # Output file
 blog/
 
+# Dependencies
+node_modules/
+
 # Temp Files
 *~
 

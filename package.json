@@ -7,6 +7,12 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "copy": "cp -r blog ../martykane.org/.",
+    "generate": "node src/cli/generate-blog.js",
+    "build": "npm run generate",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "marked": "^18.4.2"
   }
 }
