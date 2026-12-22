@@ -39,7 +39,7 @@ I had always heard great things about the Brazilian steakhouse restaurants, and 
 
 ### Journey
 
-Tommy and I saw Journey on their tour, which was a lot of fun. It was a quintessential old-person show - started at 7:30 on time. No opening act, no intermission, and no encores. They had a great lineup and they played it all the way through and then said good night. We basically sat the entire time too. It was a special experience for just me and Tommy, and a good first show for him.
+I took my son T to see Journey on their tour, which was a lot of fun. It was a quintessential old-person show - started at 7:30 on time. No opening act, no intermission, and no encores. They had a great lineup and they played it all the way through and then said good night. We basically sat the entire time too. It was a special experience for just me and T, and a good first show for him.
 
 ### Faetooth
 
@@ -83,6 +83,6 @@ In February I played a solo campaign of ISS Vanguard
 ![Scooter 1](img/scooter01.jpg){: .small .center }
 ![Scooter 2](img/scooter02.jpg){: .large .right .flow }
 ![Tailgate](img/tailgate.jpg){: .med .left .break }
-![Vermon 1](img/vermon01.jpg){: .sm .right .nowrap }
+![Vermont 1](img/vermont01.jpg){: .sm .right .nowrap }
 ![Vermont 2](img/vermont02.jpg){: .medium .left .wrap }
 ![Vermont 3](img/vermont03.jpg){: .lg .center }

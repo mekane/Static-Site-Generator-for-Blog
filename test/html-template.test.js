@@ -30,6 +30,8 @@ test("renderBlogPage includes title, navigation anchors, content, and footer", (
   assert.match(html, /class="nav-item nav-item-level-3"/);
   assert.match(html, /<h2 id="iss-vanguard">ISS Vanguard<\/h2>/);
   assert.match(html, /&copy; 2026 Marty Kane/);
+  assert.match(html, /footer-rights/);
+  assert.match(html, /Images\/content/);
 });
 
 test("renderBlogPage renders a no-sections message when there is no sidebar nav", () => {
@@ -66,4 +68,6 @@ test("renderIndexPage includes table of contents links to generated entries", ()
   assert.match(html, /href="trips\/iceland\/index.html">Trip Report<\/a>/);
   assert.match(html, /Table of contents/);
   assert.match(html, /&copy; 2026 Marty Kane/);
+  assert.match(html, /footer-rights/);
+  assert.match(html, /Images\/content/);
 });

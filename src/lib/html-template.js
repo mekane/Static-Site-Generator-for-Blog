@@ -88,7 +88,7 @@ ${pageModel.contentHtml}
     </div>
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <p class="footer-copy">&copy; ${escapeHtml(String(copyrightYear))} ${escapeHtml(copyrightOwner)}</p>
+        <p class="footer-copy">&copy; ${escapeHtml(String(copyrightYear))} ${escapeHtml(copyrightOwner)} <span class="footer-rights">&middot; Images/content &copy; ${escapeHtml(copyrightOwner)}. All rights reserved.</span></p>
       </div>
     </footer>
   </div>
@@ -150,7 +150,7 @@ ${entriesMarkup}
     </div>
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <p class="footer-copy">&copy; ${escapeHtml(String(copyrightYear))} ${escapeHtml(copyrightOwner)}</p>
+        <p class="footer-copy">&copy; ${escapeHtml(String(copyrightYear))} ${escapeHtml(copyrightOwner)} <span class="footer-rights">&middot; Images/content &copy; ${escapeHtml(copyrightOwner)}. All rights reserved.</span></p>
       </div>
     </footer>
   </div>

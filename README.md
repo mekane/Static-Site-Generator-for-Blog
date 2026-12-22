@@ -244,7 +244,9 @@ The repository also includes a `npm run copy` convenience script for copying out
 
 ## License
 
-ISC
+The source code in this repository is licensed under the ISC license (see `package.json`).
+
+Visual assets in `content/` (images, artwork, and similar media files) are proprietary. See `content/LICENSE-ASSETS.md`.
 
 ## Coding Assistant
 

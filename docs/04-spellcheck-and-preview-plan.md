@@ -54,11 +54,11 @@ Use Node built-ins:
 
 Platform commands:
 
-| Platform | Command |
-| --- | --- |
-| Windows | `cmd /c start "" "<file-url>"` |
-| macOS | `open "<file-url>"` |
-| Linux | `xdg-open "<file-url>"` |
+| Platform | Command                        |
+| -------- | ------------------------------ |
+| Windows  | `cmd /c start "" "<file-url>"` |
+| macOS    | `open "<file-url>"`            |
+| Linux    | `xdg-open "<file-url>"`        |
 
 **Recommendation:** no dependency. The generated site is plain static HTML/CSS/images, so opening `blog/index.html` via `file://` is sufficient.
 
@@ -66,13 +66,13 @@ Alternative: add the `open` npm package for cross-platform browser opening. It i
 
 ### Spellcheck options
 
-| Option | Type | Pros | Cons | Recommendation |
-| --- | --- | --- | --- | --- |
-| `typo-js` | Pure JS Hunspell-style checker | Zero transitive dependencies; current version supports CommonJS `require`; ships English dictionaries; actively updated; simple `check()` API; lightweight compared with full linting tools | We still need our own tokenizer and ignore-list filtering | **Recommended** |
-| `cspell` / `cspell-lib` | Full spellchecking tool/library | Very active; self-contained local dictionaries; strong Markdown/code support; built-in custom word lists; high-quality suggestions | Much larger dependency footprint; more configuration than needed; cspell 10 requires Node 22.18+ | Good fallback if we want maximum spelling quality and accept a heavier dependency |
-| `nspell` + `dictionary-en` | Pure JS Hunspell-compatible pair | Small conceptual footprint; familiar Hunspell dictionaries | Requires two packages; no tokenizer; last release was years ago | Not recommended |
-| `spellchecker` | Native bindings | Uses OS/native spellcheckers | Archived project; native build/platform issues; inconsistent dictionaries across OSes | Not recommended |
-| `nodehun` / `hunspell-native` | Native Hunspell bindings | Powerful Hunspell behavior | Native compilation/binary concerns; larger footprint; overkill | Not recommended |
+| Option                        | Type                             | Pros                                                                                                                                                                                        | Cons                                                                                             | Recommendation                                                                    |
+| ----------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `typo-js`                     | Pure JS Hunspell-style checker   | Zero transitive dependencies; current version supports CommonJS `require`; ships English dictionaries; actively updated; simple `check()` API; lightweight compared with full linting tools | We still need our own tokenizer and ignore-list filtering                                        | **Recommended**                                                                   |
+| `cspell` / `cspell-lib`       | Full spellchecking tool/library  | Very active; self-contained local dictionaries; strong Markdown/code support; built-in custom word lists; high-quality suggestions                                                          | Much larger dependency footprint; more configuration than needed; cspell 10 requires Node 22.18+ | Good fallback if we want maximum spelling quality and accept a heavier dependency |
+| `nspell` + `dictionary-en`    | Pure JS Hunspell-compatible pair | Small conceptual footprint; familiar Hunspell dictionaries                                                                                                                                  | Requires two packages; no tokenizer; last release was years ago                                  | Not recommended                                                                   |
+| `spellchecker`                | Native bindings                  | Uses OS/native spellcheckers                                                                                                                                                                | Archived project; native build/platform issues; inconsistent dictionaries across OSes            | Not recommended                                                                   |
+| `nodehun` / `hunspell-native` | Native Hunspell bindings         | Powerful Hunspell behavior                                                                                                                                                                  | Native compilation/binary concerns; larger footprint; overkill                                   | Not recommended                                                                   |
 
 **Recommended dependency:** `typo-js`.
 
@@ -82,14 +82,14 @@ Rationale: it best matches the project requirement for one minimal npm dependenc
 
 This feature is scoped to person names only. It should not flag places, organizations, emails, phone numbers, or other structured PII.
 
-| Option | Type | Pros | Cons | Recommendation |
-| --- | --- | --- | --- | --- |
-| `compromise` | Rule-based NLP library | Pure JS, offline, no model download; `.people()` directly targets person names; actively maintained; small enough for a utility project | v14 is ESM-oriented, so CommonJS code should use dynamic `import()`; person-name detection is heuristic and will have false positives/negatives | **Recommended** |
-| `@pii-mask/core` + `@pii-mask/nlp` | Purpose-built PII masking toolkit | Includes person-name detection among many detectors | Multiple packages/peer dependencies; newer and lower adoption; most features are outside the requested scope | Not recommended for current scope |
-| `wink-nlp` + `wink-eng-lite-web-model` | NLP with pre-trained model | Broader named-entity coverage; established package | Model is a second dependency and much heavier; overkill for person-name-only scanning | Good fallback if `compromise` quality is insufficient |
-| `wink-ner` + `wink-tokenizer` | Gazetteer-based NER | Small core; customizable | Requires training/gazetteer data; not useful out of the box for arbitrary person names | Not recommended |
-| Custom regex only | No dependency | Zero dependencies; can catch simple capitalized name patterns | Cannot reliably detect person names in prose | Insufficient for the stated requirement |
-| `@kgn-git/privacy-utils`, `unified-ner`, `sensitive-data-sanitizer` | Larger PII/sanitization toolkits | More comprehensive | Larger dependency trees; some have Azure/local LLM/extra service concerns; far beyond current need | Not recommended |
+| Option                                                              | Type                              | Pros                                                                                                                                    | Cons                                                                                                                                            | Recommendation                                        |
+| ------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `compromise`                                                        | Rule-based NLP library            | Pure JS, offline, no model download; `.people()` directly targets person names; actively maintained; small enough for a utility project | v14 is ESM-oriented, so CommonJS code should use dynamic `import()`; person-name detection is heuristic and will have false positives/negatives | **Recommended**                                       |
+| `@pii-mask/core` + `@pii-mask/nlp`                                  | Purpose-built PII masking toolkit | Includes person-name detection among many detectors                                                                                     | Multiple packages/peer dependencies; newer and lower adoption; most features are outside the requested scope                                    | Not recommended for current scope                     |
+| `wink-nlp` + `wink-eng-lite-web-model`                              | NLP with pre-trained model        | Broader named-entity coverage; established package                                                                                      | Model is a second dependency and much heavier; overkill for person-name-only scanning                                                           | Good fallback if `compromise` quality is insufficient |
+| `wink-ner` + `wink-tokenizer`                                       | Gazetteer-based NER               | Small core; customizable                                                                                                                | Requires training/gazetteer data; not useful out of the box for arbitrary person names                                                          | Not recommended                                       |
+| Custom regex only                                                   | No dependency                     | Zero dependencies; can catch simple capitalized name patterns                                                                           | Cannot reliably detect person names in prose                                                                                                    | Insufficient for the stated requirement               |
+| `@kgn-git/privacy-utils`, `unified-ner`, `sensitive-data-sanitizer` | Larger PII/sanitization toolkits  | More comprehensive                                                                                                                      | Larger dependency trees; some have Azure/local LLM/extra service concerns; far beyond current need                                              | Not recommended                                       |
 
 **Recommended dependency:** `compromise`.
 

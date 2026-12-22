@@ -216,56 +216,81 @@ function parseImageLayoutAttributeList(rawAttributeList) {
   return layout;
 }
 
-function extractImageLayout(tokens) {
+function getDefaultImageLayout() {
+  return {
+    sizeClass: null,
+    alignmentClass: "image-align-center",
+    flowClass: "image-flow-break",
+  };
+}
+
+function extractImageBlocks(tokens) {
   if (!Array.isArray(tokens) || tokens.length === 0) {
     return null;
   }
 
-  const firstToken = tokens[0];
-  if (!firstToken || firstToken.type !== "image") {
-    return null;
-  }
+  const imageBlocks = [];
+  let index = 0;
 
-  let layout = null;
-  let consumedTokenCount = 1;
+  while (index < tokens.length) {
+    const token = tokens[index];
 
-  if (tokens.length > 1) {
-    const secondToken = tokens[1];
-    if (secondToken && secondToken.type === "text" && typeof secondToken.raw === "string") {
-      const parsedLayout = parseImageLayoutAttributeList(secondToken.raw);
+    if (token && token.type === "text" && String(token.raw || "").trim() === "") {
+      index += 1;
+      continue;
+    }
+
+    if (!token || token.type !== "image") {
+      return null;
+    }
+
+    let layout = getDefaultImageLayout();
+    let nextIndex = index + 1;
+    const nextToken = tokens[nextIndex];
+
+    if (nextToken && nextToken.type === "text" && typeof nextToken.raw === "string") {
+      const parsedLayout = parseImageLayoutAttributeList(nextToken.raw);
       if (parsedLayout) {
         layout = parsedLayout;
-        consumedTokenCount = 2;
+        nextIndex += 1;
+      } else if (String(nextToken.raw).trim() !== "") {
+        return null;
+      } else {
+        nextIndex += 1;
       }
     }
+
+    imageBlocks.push({ imageToken: token, layout });
+    index = nextIndex;
   }
 
-  const remainingTokens = tokens.slice(consumedTokenCount);
-  const hasRemainingContent = remainingTokens.some((token) => {
-    if (!token) {
-      return false;
-    }
-    if (token.type === "text") {
-      return String(token.raw || "").trim().length > 0;
-    }
-    return true;
-  });
-
-  if (hasRemainingContent) {
-    return null;
-  }
-
-  return {
-    imageToken: firstToken,
-    layout: layout || {
-      sizeClass: null,
-      alignmentClass: "image-align-center",
-      flowClass: "image-flow-break",
-    },
-  };
+  return imageBlocks.length > 0 ? imageBlocks : null;
 }
 
-function renderImageHtml(imageToken, layout) {
+function buildImageClassList(layout, options) {
+  const settings = options || {};
+  const classNames = [];
+
+  if (settings.includeBaseClass) {
+    classNames.push("image-inline");
+  }
+
+  if (settings.includeAlignmentClasses && layout && layout.alignmentClass && layout.alignmentClass !== "image-align-center") {
+    classNames.push(layout.alignmentClass);
+    classNames.push(layout.flowClass || "image-flow-break");
+  } else if (settings.includeAlignmentClasses && layout && layout.alignmentClass === "image-align-center" && settings.includeAlignment) {
+    classNames.push(layout.alignmentClass);
+  }
+
+  if (layout && layout.sizeClass) {
+    classNames.push(layout.sizeClass);
+  }
+
+  return classNames;
+}
+
+function renderImageHtml(imageToken, layout, options) {
+  const settings = options || {};
   const attributes = [
     `src="${escapeHtmlAttribute(imageToken.href || "")}"`,
     `alt="${escapeHtmlAttribute(imageToken.text || "")}"`,
@@ -275,8 +300,9 @@ function renderImageHtml(imageToken, layout) {
     attributes.push(`title="${escapeHtmlAttribute(imageToken.title)}"`);
   }
 
-  if (layout && layout.sizeClass) {
-    attributes.push(`class="${layout.sizeClass}"`);
+  const classNames = buildImageClassList(layout, settings);
+  if (classNames.length > 0) {
+    attributes.push(`class="${classNames.join(" ")}"`);
   }
 
   return `<img ${attributes.join(" ")}>`;
@@ -321,7 +347,76 @@ function createMarkdownRenderer(navigationItems) {
     return `<h${depth}>${text}</h${depth}>\n`;
   };
 
+  function renderMixedParagraph(tokens, parser) {
+    const renderedParts = [];
+    let inlineBuffer = [];
+
+    function flushInlineBuffer() {
+      const hasVisibleContent = inlineBuffer.some((inlineToken) => {
+        if (!inlineToken) {
+          return false;
+        }
+        if (inlineToken.type === "text") {
+          return String(inlineToken.raw || "").trim().length > 0;
+        }
+        if (inlineToken.type === "softbreak" || inlineToken.type === "br") {
+          return inlineBuffer.some((t) => t && t.type !== "softbreak" && t.type !== "br" && !(t.type === "text" && String(t.raw || "").trim() === ""));
+        }
+        return true;
+      });
+
+      if (!hasVisibleContent) {
+        inlineBuffer = [];
+        return;
+      }
+
+      const html = parser.parseInline(inlineBuffer).trim();
+      if (html) {
+        renderedParts.push(`<p>${html}</p>\n`);
+      }
+      inlineBuffer = [];
+    }
+
+    let index = 0;
+    while (index < tokens.length) {
+      const token = tokens[index];
+      if (token && token.type === "image") {
+        let layout = getDefaultImageLayout();
+        const nextToken = tokens[index + 1];
+        let consumedAttributeToken = false;
+        if (nextToken && nextToken.type === "text" && typeof nextToken.raw === "string") {
+          const parsedLayout = parseImageLayoutAttributeList(nextToken.raw);
+          if (parsedLayout) {
+            layout = parsedLayout;
+            consumedAttributeToken = true;
+          }
+        }
+
+        flushInlineBuffer();
+        renderedParts.push(renderImageBlock(token, layout));
+        index += consumedAttributeToken ? 2 : 1;
+        continue;
+      }
+
+      // If this is a text token that is only an IAL for a preceding image (shouldn't happen here), skip it.
+      if (token && token.type === "text" && typeof token.raw === "string" && parseImageLayoutAttributeList(token.raw)) {
+        index += 1;
+        continue;
+      }
+
+      inlineBuffer.push(token);
+      index += 1;
+    }
+
+    flushInlineBuffer();
+    return renderedParts.join("");
+  }
+
   renderer.image = function renderImage(token) {
+    if (token && token.__imageLayout) {
+      return renderImageHtml(token, token.__imageLayout, { includeBaseClass: true, includeAlignmentClasses: true });
+    }
+
     return renderImageHtml(token, {
       sizeClass: null,
       alignmentClass: "image-align-center",
@@ -330,12 +425,20 @@ function createMarkdownRenderer(navigationItems) {
   };
 
   renderer.paragraph = function renderParagraph(token) {
-    const imageLayout = extractImageLayout(token.tokens || []);
-    if (imageLayout) {
-      return renderImageBlock(imageLayout.imageToken, imageLayout.layout);
+    const tokens = token.tokens || [];
+    const imageBlocks = extractImageBlocks(tokens);
+    if (imageBlocks) {
+      return imageBlocks
+        .map((imageBlock) => renderImageBlock(imageBlock.imageToken, imageBlock.layout))
+        .join("");
     }
 
-    return `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
+    const hasImage = tokens.some((t) => t && t.type === "image");
+    if (hasImage) {
+      return renderMixedParagraph(tokens, this.parser);
+    }
+
+    return `<p>${this.parser.parseInline(tokens)}</p>\n`;
   };
 
   return renderer;
@@ -366,7 +469,7 @@ function parseMarkdownPage(markdownSource, options) {
 
 module.exports = {
   createUniqueSlugFactory,
-  extractImageLayout,
+  extractImageBlocks,
   extractNavigationItems,
   extractPageTitle,
   parseImageLayoutAttributeList,

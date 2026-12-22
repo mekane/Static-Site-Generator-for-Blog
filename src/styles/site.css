@@ -387,6 +387,11 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
+.footer-rights {
+  opacity: 0.6;
+  font-size: 0.85em;
+}
+
 @media (max-width: 900px) {
   .page-layout {
     grid-template-columns: 1fr;

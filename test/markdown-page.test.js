@@ -145,3 +145,47 @@ test("parseMarkdownPage supports flow aliases and keeps unknown image attributes
   );
   assert.doesNotMatch(page.contentHtml, /mystery|foo="bar"/);
 });
+
+test("parseMarkdownPage wraps consecutive images and applies each image IAL", () => {
+  const markdown = [
+    "# Images",
+    "",
+    "![A](img/a.jpg)",
+    "![B](img/b.jpg){: .small .left .wrap }",
+    "![C](img/c.jpg){: .large }",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="img\/a.jpg" alt="A"><\/p>\n<p class="image-block image-align-left image-flow-wrap"><img src="img\/b.jpg" alt="B" class="image-size-small"><\/p>\n<p class="image-block image-align-center"><img src="img\/c.jpg" alt="C" class="image-size-large"><\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /\{:|image-size-.*image-size-.*image-size-/s);
+});
+
+test("parseMarkdownPage consumes image IALs in mixed text-and-image paragraphs", () => {
+  const markdown = [
+    "# Trip",
+    "",
+    "We stopped at historic Central BBQ in downtown memphis.",
+    "![Memphis BBQ](img/memphis-bbq.png){: .medium .right .wrap }",
+    "![Memphis BBQ food](img/memphis-bbq-food.png){: .lg .left .flow }",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p>We stopped at historic Central BBQ in downtown memphis\.<\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-right image-flow-wrap"><img src="img\/memphis-bbq\.png" alt="Memphis BBQ" class="image-size-medium"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-left image-flow-wrap"><img src="img\/memphis-bbq-food\.png" alt="Memphis BBQ food" class="image-size-large"><\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /\{:/);
+});
