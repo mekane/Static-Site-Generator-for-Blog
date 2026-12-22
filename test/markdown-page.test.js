@@ -189,3 +189,25 @@ test("parseMarkdownPage consumes image IALs in mixed text-and-image paragraphs",
   );
   assert.doesNotMatch(page.contentHtml, /\{:/);
 });
+
+test("parseMarkdownPage consumes image IALs when prose follows in the same paragraph", () => {
+  const markdown = [
+    "# Trip",
+    "",
+    "Before ![A](img/a.png){: .small .left .wrap } after.",
+    "",
+    "![B](img/b.png) {: .large } and more text.",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p>Before<\/p>\n<p class="image-block image-align-left image-flow-wrap"><img src="img\/a\.png" alt="A" class="image-size-small"><\/p>\n<p>after\.<\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="img\/b\.png" alt="B" class="image-size-large"><\/p>\n<p>and more text\.<\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /\{:/);
+});

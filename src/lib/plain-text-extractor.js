@@ -13,6 +13,10 @@ function removeInlineCode(text) {
   return text.replace(/`[^`\n]*`/g, "");
 }
 
+function removeImageAttributeLists(text) {
+  return text.replace(/[ \t]*\{:[^}]*\}/g, "");
+}
+
 function removeUrlsAndHtml(text) {
   return text
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -45,6 +49,7 @@ function extractPlainTextFromMarkdown(markdownSource) {
   text = removeFencedCodeBlocks(text);
   text = removeInlineCode(text);
   text = removeMarkdownLinksAndImages(text);
+  text = removeImageAttributeLists(text);
   text = removeUrlsAndHtml(text);
   text = removeMarkdownStructure(text);
   text = removeEmphasisMarkers(text);
@@ -56,6 +61,7 @@ module.exports = {
   extractPlainTextFromMarkdown,
   removeEmphasisMarkers,
   removeFencedCodeBlocks,
+  removeImageAttributeLists,
   removeMarkdownLinksAndImages,
   removeMarkdownStructure,
   removeUrlsAndHtml,

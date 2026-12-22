@@ -18,6 +18,24 @@ We went on a Royal Caribbean cruise with a few other families. It was a blast to
 
 ## Friends
 
+## Tailgating
+
+![Tailgate](img/tailgate.jpg){: .med .left .break }
+
+## Family
+
+### Grandpa
+
+![Grandpa 1](img/grandpa01.jpg){: .lg .left .nowrap }
+![Grandpa Beckman](img/grandpa02-beckman.jpg){: size="small" align="right" flow="break" }
+![Grandpa Kanes](img/grandpa03-kanes.jpg){: .med .right .inline }
+
+### Vermont
+
+![Vermont 1](img/vermont01.jpg){: .sm .right .nowrap }
+![Vermont 2](img/vermont02.jpg){: .medium .left .wrap }
+![Vermont 3](img/vermont03.jpg){: .lg .center }
+
 ## Food
 
 I always have food-centered highlights and I love to try new things whenever we travel. Some stand-outs were:
@@ -41,6 +59,11 @@ I had always heard great things about the Brazilian steakhouse restaurants, and 
 
 I took my son T to see Journey on their tour, which was a lot of fun. It was a quintessential old-person show - started at 7:30 on time. No opening act, no intermission, and no encores. They had a great lineup and they played it all the way through and then said good night. We basically sat the entire time too. It was a special experience for just me and T, and a good first show for him.
 
+![Journey 1](img/journey01.jpg){: .lg .right .flow }
+![Journey 2](img/journey02.jpg){: .small .left .wrap }
+![Journey 3](img/journey03.jpg){: .med .right .nowrap }
+![Journey 4](img/journey04.jpg){: .large .center }
+
 ### Faetooth
 
 ![Faetooth Ari](img/Faetooth-Ari.png){: .small .left .wrap }
@@ -52,11 +75,26 @@ I took my son T to see Journey on their tour, which was a lot of fun. It was a q
 
 ### Kids Bathroom
 
+![Bathroom remodel](img/home-bathroom.jpg){: .large .left .wrap }
+
 ### Garage Door
+
+### Porch
+
+![Porch 1](img/porch01.jpg){: .small .right .break }
+![Porch 2](img/porch02.jpg){: .med .center }
+![Porch 3](img/porch03.jpg){: .large .left .inline }
+![Porch 4](img/porch04.jpg){: .sm .right .wrap }
+![Porch 5](img/porch05.jpg){: .medium .left .nowrap }
 
 ### Garden
 
+![Butterfly](img/butterfly.jpg)
+
 ### Scooter
+
+![Scooter 1](img/scooter01.jpg){: .small .center }
+![Scooter 2](img/scooter02.jpg){: .large .right .flow }
 
 ## Board Games
 
@@ -64,25 +102,4 @@ I took my son T to see Journey on their tour, which was a lot of fun. It was a q
 
 In February I played a solo campaign of ISS Vanguard
 
-![Grandpa 1](img/grandpa01.jpg){: .lg .left .nowrap }
-![Grandpa Beckman](img/grandpa02-beckman.jpg){: size="small" align="right" flow="break" }
-![Grandpa Kanes](img/grandpa03-kanes.jpg){: .med .right .inline }
-![Bathroom remodel](img/home-bathroom.jpg){: .large .left .wrap }
-![Journey 1](img/journey01.jpg){: .lg .right .flow }
-![Journey 2](img/journey02.jpg){: .small .left .wrap }
-![Journey 3](img/journey03.jpg){: .med .right .nowrap }
-![Journey 4](img/journey04.jpg){: .large .center }
 ![Kings Bounty](img/kings-bounty.png){: .sm .left .break }
-![Porch 1](img/porch01.jpg){: .small .right .break }
-![Porch 2](img/porch02.jpg){: .med .center }
-![Porch 3](img/porch03.jpg){: .large .left .inline }
-![Porch 4](img/porch04.jpg){: .sm .right .wrap }
-![Porch 5](img/porch05.jpg){: .medium .left .nowrap }
-![PXL 20260818](img/PXL_20260818_211415962.MP.jpg){: .lg .right .break }
-![PXL 20260825](img/PXL_20260825_164806620.jpg){: size="med" align="left" flow="wrap" }
-![Scooter 1](img/scooter01.jpg){: .small .center }
-![Scooter 2](img/scooter02.jpg){: .large .right .flow }
-![Tailgate](img/tailgate.jpg){: .med .left .break }
-![Vermont 1](img/vermont01.jpg){: .sm .right .nowrap }
-![Vermont 2](img/vermont02.jpg){: .medium .left .wrap }
-![Vermont 3](img/vermont03.jpg){: .lg .center }

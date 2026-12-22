@@ -49,6 +49,21 @@ test("extractPlainTextFromMarkdown removes code, URLs, and markdown syntax", () 
   assert.doesNotMatch(plainText, /#{1,6}\s/);
 });
 
+test("extractPlainTextFromMarkdown strips image attribute lists", () => {
+  const markdown = [
+    "# Trip",
+    "",
+    "Before ![A](img/a.png){: .small .left .wrap } after.",
+    "",
+    "![B](img/b.png) {: .lg .right .flow }",
+  ].join("\n");
+
+  const plainText = extractPlainTextFromMarkdown(markdown);
+
+  assert.equal(plainText, "Trip Before A after. B");
+  assert.doesNotMatch(plainText, /\{:|small|wrap|\blg\b|\bflow\b/);
+});
+
 test("extractPlainTextFromMarkdown handles empty input", () => {
   assert.equal(extractPlainTextFromMarkdown(""), "");
   assert.equal(extractPlainTextFromMarkdown(null), "");
