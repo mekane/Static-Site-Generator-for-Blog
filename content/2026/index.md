@@ -4,7 +4,7 @@
 
 We went on a Royal Caribbean cruise with a few other families. It was a blast to travel together and enjoy the cruise life for a while. We had great weather out of Miami, and we visited the Bahamas and the Royal Caribbean private island "CocoCay".
 
-![Cruise boys](img/cruise-boys.jpg)
+![Cruise boys](img/cruise-boys.jpg "The boys had their own adventure wandering around the island")
 ![Cruise group](img/cruise-group.jpg){: .small }
 ![Cruise Miami](img/cruise-miami.jpg){: .med .left .wrap }
 ![Cruise Wonder](img/cruise-wonder.jpg){: .large .right .break }
@@ -38,13 +38,30 @@ We went on a Royal Caribbean cruise with a few other families. It was a blast to
 
 ## Food
 
-I always have food-centered highlights and I love to try new things whenever we travel. Some stand-outs were:
+### Wonton Soup
+
+I always have some food-centered highlights each year. I love making new recipes and trying new things whenever we travel. Some stand-outs were:
+
+### Wonton Soup
+
+I love the savory mix of flavors in the soup and there's just no beating making fresh dumplings. Sometimes when I get a craving for hot soup in the winter I can't resist making up a batch - I usually freeze half for later. These were awesome.
+
+![Wonton Soup Ingredients](img/food-wonton-soup01.jpg)
+![Wonton Soup Making](img/food-wonton-soup02.jpg)
+![Wonton Soup](img/food-wonton-soup03.jpg)
+
+### Taco Pizzas
+
+Our friend Drew is head of HR at the big Kraft plan now so he surprises us with product samples all the time. They make the official Taco Bell ingredients so when he gave me a jar of the "Mexican Pizza" sauce I knew I had to make them. I friend flour tortillas to make the shells, and added beans and meat like I remembered. Another satisfied customer.
+
+![Taco Pizzas](img/food-taco-pizza01.jpg)
+![Happy Customer](img/food-taco-pizza02.jpg)
 
 ### Barbecue in Memphis
 
-We stopped at historic Central BBQ in downtown memphis on our way to a family wedding. It was good, and everyone enjoyed it. I will say that our local Black Dog compares very favorably.
-![Memphis BBQ](img/memphis-bbq.png){: .medium .right .wrap }
-![Memphis BBQ food](img/memphis-bbq-food.png){: .lg .left .flow }
+We stopped at historic Central BBQ in downtown Memphis on our way to a family wedding. It was good, and everyone enjoyed it. I will say that our local Black Dog compares very favorably.
+![Memphis BBQ](img/food-memphis-bbq.png){: .medium .right .wrap }
+![Memphis BBQ food](img/food-memphis-bbq-food.png){: .lg .left .flow }
 
 ### Brazilian Steakhouse
 

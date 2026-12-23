@@ -101,7 +101,7 @@ Rationale: it is the smallest credible offline option for detecting person names
    - top-level title;
    - headings;
    - body prose;
-   - link text and image alt text.
+   - link text, image alt text, and image captions from optional hover titles.
 2. Scanner input excludes:
    - fenced code blocks;
    - inline code;

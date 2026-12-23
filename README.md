@@ -11,6 +11,7 @@ Authors place Markdown and images in `content/`, run the generator, and copy the
 - Uses the first top-level `# Heading` as the page title and `<h1>`.
 - Builds a left sidebar from `##` and `###` headings with anchor links.
 - Supports external images and local images from an `img/` directory beside the Markdown file.
+- Renders optional image hover titles as visible captions inside subtly bordered `<figure>` blocks.
 - Generates a top-level `blog/index.html` table of contents.
 - Includes a shared stylesheet with:
   - a minimal header;
@@ -101,7 +102,7 @@ pii-ignore.txt
 
 Each file is plain text with one term per line. Blank lines are ignored, and matching is case-insensitive. For person-name ignores, a full name such as `Jane Doe` can be listed on one line.
 
-Scanners read the Markdown page text, including the page title, headings, prose, link text, and image alt text. They skip fenced code blocks, inline code, and URLs.
+Scanners read the Markdown page text, including the page title, headings, prose, link text, image alt text, and image captions from optional hover titles. They skip fenced code blocks, inline code, and URLs.
 
 ## Add content
 
@@ -156,23 +157,46 @@ blog/
 Local image paths are relative to the Markdown file's directory:
 
 ```markdown
-![Alt text](img/photo.jpg "Optional title")
+![Alt text](img/photo.jpg)
 ```
 
 External URLs also work:
 
 ```markdown
-![Remote image](https://example.com/photo.jpg "Optional title")
+![Remote image](https://example.com/photo.jpg)
 ```
 
 Any files in an entry's `img/` directory are copied into the matching output directory.
 
-You can optionally control image size and alignment with a Kramdown-style attribute list:
+#### Alt text and captions
+
+`Alt text` becomes the `<img>` `alt` attribute; it is used by screen readers and shown if the image fails to load, but is not displayed as visible page text.
+
+Add a quoted title to display a visible caption below the image. The title remains in the `title` attribute and is also rendered in a `<figcaption>`:
 
 ```markdown
-![Ship](img/ship.jpg "Optional title"){: .small }
+![Cruise ship](img/ship.jpg "Royal Caribbean cruise")
+```
+
+Generated HTML:
+
+```html
+<figure class="image-block image-align-center">
+  <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean cruise">
+  <figcaption>Royal Caribbean cruise</figcaption>
+</figure>
+```
+
+Caption figures get a subtle border around the image and caption with a thin divider above the caption. Caption text is HTML-escaped and included in spellcheck and person-name scans. Images without a hover title render as `<p class="image-block ...">` with no caption.
+
+#### Size, alignment, and text flow
+
+You can optionally control image size and alignment with a Kramdown-style attribute list immediately after the image:
+
+```markdown
+![Ship](img/ship.jpg "Royal Caribbean"){: .small }
 ![Ship](img/ship.jpg){: .med .left }
-![Ship](img/ship.jpg){: size="large" align="right" flow="wrap" }
+![Ship](img/ship.jpg "Royal Caribbean"){: size="large" align="right" flow="wrap" }
 ```
 
 Supported size tokens:
@@ -194,7 +218,7 @@ For left/right images, you can control text flow:
 - `break` / `no-wrap` / `nowrap` = text starts below the image (default)
 - `wrap` / `flow` / `inline` = text flows alongside the image
 
-Images are rendered inside a paragraph block with layout classes so alignment is consistent.
+Images are rendered inside a block wrapper (`<p>`, or `<figure>` when a caption is present) with layout classes so alignment and caption text stay aligned with the image. Attribute lists are consumed during rendering and excluded from scanner text, so layout tokens never appear on the page or in build warnings.
 
 ## Project layout
 

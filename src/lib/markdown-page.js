@@ -31,6 +31,13 @@ function escapeHtmlAttribute(value) {
     .replace(/>/g, "&gt;");
 }
 
+function escapeHtmlText(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 function stripMarkdownFormatting(text) {
   return String(text)
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
@@ -307,7 +314,12 @@ function renderImageBlock(imageToken, layout) {
     wrapperClasses.push(layout.flowClass);
   }
 
-  return `<p class="${wrapperClasses.join(" ")}">${renderImageHtml(imageToken, layout)}</p>\n`;
+  const imageHtml = renderImageHtml(imageToken, layout);
+  if (imageToken.title) {
+    return `<figure class="${wrapperClasses.join(" ")}">${imageHtml}<figcaption>${escapeHtmlText(imageToken.title)}</figcaption></figure>\n`;
+  }
+
+  return `<p class="${wrapperClasses.join(" ")}">${imageHtml}</p>\n`;
 }
 
 function createMarkdownRenderer(navigationItems) {

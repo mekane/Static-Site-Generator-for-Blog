@@ -2,9 +2,17 @@ function removeFencedCodeBlocks(text) {
   return text.replace(/^[ \t]*(`{3,}|~{3,})[\s\S]*?^[ \t]*\1[ \t]*$/gm, "");
 }
 
+function replaceMarkdownImageWithVisibleText(match, altText, doubleQuotedTitle, singleQuotedTitle) {
+  const captionTitle = doubleQuotedTitle ?? singleQuotedTitle;
+  return captionTitle ? `${altText} ${captionTitle}` : altText;
+}
+
 function removeMarkdownLinksAndImages(text) {
   return text
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(
+      /!\[([^\]]*)\]\(\s*(?:<[^>]*>|[^)\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*\)/g,
+      replaceMarkdownImageWithVisibleText
+    )
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/^\s{0,3}\[[^\]]+\]:\s*\S+.*$/gm, "");
 }

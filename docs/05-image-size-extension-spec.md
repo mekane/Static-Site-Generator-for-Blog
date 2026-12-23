@@ -181,7 +181,7 @@ Explicit attribute form:
 
 ## Rendering Rules
 
-- Every rendered Markdown image is wrapped in a `<p>` block with image-layout classes.
+- Every rendered Markdown image is wrapped in a `<p>` block with image-layout classes, or in a `<figure>` block when an optional hover title is rendered as a `<figcaption>` below the image.
 - The wrapper always includes a base class such as `image-block`.
 - The wrapper always includes an alignment class:
   - `image-align-center`
@@ -196,25 +196,27 @@ Explicit attribute form:
   - `image-size-medium`
   - `image-size-large`
 - No recognized size token means no size class is added to the image.
-- The image `src`, `alt`, and `title` behavior remains unchanged.
+- The image `src`, `alt`, and `title` behavior remains unchanged. When `title` is present, it is also rendered as a visible `<figcaption>` below the image inside a `<figure>` wrapper.
 - Local `img/` paths and external URLs continue to work.
 
 ### Example rendered HTML
 
-Default centered image:
+Default centered image with a hover-title caption:
 
 ```html
-<p class="image-block image-align-center">
+<figure class="image-block image-align-center">
   <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean">
-</p>
+  <figcaption>Royal Caribbean</figcaption>
+</figure>
 ```
 
-Small centered image:
+Small centered image with a hover-title caption:
 
 ```html
-<p class="image-block image-align-center">
+<figure class="image-block image-align-center">
   <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean" class="image-size-small">
-</p>
+  <figcaption>Royal Caribbean</figcaption>
+</figure>
 ```
 
 Left-aligned image with text breaking below:
@@ -372,7 +374,7 @@ Example test input:
 Expected HTML fragment:
 
 ```html
-<p class="image-block image-align-right image-flow-wrap"><img src="img/ship.jpg" alt="Ship" title="Cruise ship" class="image-size-medium"></p>
+<figure class="image-block image-align-right image-flow-wrap"><img src="img/ship.jpg" alt="Ship" title="Cruise ship" class="image-size-medium"><figcaption>Cruise ship</figcaption></figure>
 ```
 
 ## Documentation Updates

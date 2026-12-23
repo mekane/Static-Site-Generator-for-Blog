@@ -40,7 +40,7 @@ test("extractPlainTextFromMarkdown removes code, URLs, and markdown syntax", () 
 
   assert.doesNotMatch(plainText, /https?:\/\//);
   assert.doesNotMatch(plainText, /img\/photo\.jpg/);
-  assert.doesNotMatch(plainText, /Hover title/);
+  assert.match(plainText, /Hover title/);
   assert.doesNotMatch(plainText, /inline-code/);
   assert.doesNotMatch(plainText, /secretName/);
   assert.doesNotMatch(plainText, /Hidden Person/);
@@ -62,6 +62,25 @@ test("extractPlainTextFromMarkdown strips image attribute lists", () => {
 
   assert.equal(plainText, "Trip Before A after. B");
   assert.doesNotMatch(plainText, /\{:|small|wrap|\blg\b|\bflow\b/);
+});
+
+test("extractPlainTextFromMarkdown includes image hover titles used as captions", () => {
+  const markdown = [
+    "# Trip",
+    "",
+    '![A](img/a.png "Royal Caribbean"){: .small .right .wrap }',
+    "",
+    "![B](img/b.png 'Single quoted title')",
+    "",
+    '[Link](https://example.com "Link hover title")',
+  ].join("\n");
+
+  const plainText = extractPlainTextFromMarkdown(markdown);
+
+  assert.match(plainText, /A Royal Caribbean/);
+  assert.match(plainText, /B Single quoted title/);
+  assert.match(plainText, /Link/);
+  assert.doesNotMatch(plainText, /Link hover title|\{:|small|wrap|https?:\/\//);
 });
 
 test("extractPlainTextFromMarkdown handles empty input", () => {

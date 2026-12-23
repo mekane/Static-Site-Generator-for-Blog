@@ -77,11 +77,11 @@ test("parseMarkdownPage renders markdown content and injects heading ids", () =>
   assert.match(page.contentHtml, /<li>Mission 1<\/li>/);
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="img\/ship.jpg" alt="Ship" title="ISS Vanguard"><\/p>/
+    /<figure class="image-block image-align-center"><img src="img\/ship.jpg" alt="Ship" title="ISS Vanguard"><figcaption>ISS Vanguard<\/figcaption><\/figure>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="https:\/\/example.com\/photo.png" alt="Remote" title="Remote"><\/p>/
+    /<figure class="image-block image-align-center"><img src="https:\/\/example.com\/photo.png" alt="Remote" title="Remote"><figcaption>Remote<\/figcaption><\/figure>/
   );
 });
 
@@ -106,7 +106,7 @@ test("parseMarkdownPage applies image size and alignment attributes", () => {
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-left image-flow-break"><img src="img\/med.jpg" alt="Medium" title="Medium" class="image-size-medium"><\/p>/
+    /<figure class="image-block image-align-left image-flow-break"><img src="img\/med.jpg" alt="Medium" title="Medium" class="image-size-medium"><figcaption>Medium<\/figcaption><\/figure>/
   );
   assert.match(
     page.contentHtml,
@@ -210,4 +210,26 @@ test("parseMarkdownPage consumes image IALs when prose follows in the same parag
     /<p class="image-block image-align-center"><img src="img\/b\.png" alt="B" class="image-size-large"><\/p>\n<p>and more text\.<\/p>/
   );
   assert.doesNotMatch(page.contentHtml, /\{:/);
+});
+
+test("parseMarkdownPage renders a visible, escaped caption below titled images", () => {
+  const markdown = [
+    "# Images",
+    "",
+    '![Ship](img/ship.jpg "Royal Caribbean"){: .small .right .wrap }',
+    "",
+    '![Unsafe](img/safe.jpg "Caption <script>alert(1)</script>")',
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<figure class="image-block image-align-right image-flow-wrap"><img src="img\/ship\.jpg" alt="Ship" title="Royal Caribbean" class="image-size-small"><figcaption>Royal Caribbean<\/figcaption><\/figure>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<figure class="image-block image-align-center"><img src="img\/safe\.jpg" alt="Unsafe" title="Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;"><figcaption>Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/figcaption><\/figure>/
+  );
+  assert.doesNotMatch(page.contentHtml, /<script>/);
 });
