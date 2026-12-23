@@ -195,3 +195,15 @@ test("generateBlogSite blocks all output when fail-on-pii finds a person name", 
   assert.deepEqual(result.failureReasons, ["person-name warnings with --fail-on-pii"]);
   assert.equal(fs.existsSync(path.join(tempRoot, "blog")), false);
 });
+
+test("shared stylesheet clears floated images before level 2 and 3 headings", () => {
+  const stylesheetPath = path.join(__dirname, "..", "src", "styles", "site.css");
+  const stylesheet = fs.readFileSync(stylesheetPath, "utf8");
+
+  assert.match(
+    stylesheet,
+    /\.article-content h2,\s*\.article-content h3\s*\{\s*clear:\s*both;\s*\}/
+  );
+  assert.match(stylesheet, /\.article-content \.image-align-left\.image-flow-wrap\s*\{\s*float:\s*left;/);
+  assert.match(stylesheet, /\.article-content \.image-align-right\.image-flow-wrap\s*\{\s*float:\s*right;/);
+});

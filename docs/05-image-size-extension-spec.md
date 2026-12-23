@@ -256,6 +256,11 @@ Add/adjust rules in `src/styles/site.css`:
   text-decoration: none;
 }
 
+.article-content h2,
+.article-content h3 {
+  clear: both;
+}
+
 .article-content .image-block {
   margin: 0 0 1rem;
 }

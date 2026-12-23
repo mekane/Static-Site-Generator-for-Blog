@@ -229,6 +229,8 @@ For left/right images, you can control text flow:
 - `break` / `no-wrap` / `nowrap` = text starts below the image (default)
 - `wrap` / `flow` / `inline` = text flows alongside the image
 
+Level 2 (`##`) and level 3 (`###`) headings always break below any wrapped images, so a heading never appears beside a floated image.
+
 Images are rendered inside a block wrapper (`<p>`, or `<figure>` when a caption is present) with layout classes so alignment and caption text stay aligned with the image. Attribute lists are consumed during rendering and excluded from scanner text, so layout tokens never appear on the page or in build warnings.
 
 ## Project layout
