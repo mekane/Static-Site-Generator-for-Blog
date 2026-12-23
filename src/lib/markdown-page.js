@@ -22,6 +22,8 @@ const IMAGE_FLOW_TOKENS = new Map([
   ["no-wrap", "image-flow-break"],
   ["nowrap", "image-flow-break"],
 ]);
+const LOCAL_IMAGE_DIRECTORY_PREFIX = "img/";
+const NON_LOCAL_SOURCE_PATTERN = /^(?:[A-Za-z][A-Za-z\d+.-]*:|\/\/|\/|#)/;
 
 function escapeHtmlAttribute(value) {
   return String(value)
@@ -291,9 +293,23 @@ function extractImageBlocks(tokens) {
   return imageBlocks.length > 0 ? imageBlocks : null;
 }
 
+function resolveContentImageSource(source) {
+  const rawSource = String(source == null ? "" : source);
+  const trimmedSource = rawSource.trim();
+  if (
+    !trimmedSource ||
+    NON_LOCAL_SOURCE_PATTERN.test(trimmedSource) ||
+    trimmedSource.toLowerCase().startsWith(LOCAL_IMAGE_DIRECTORY_PREFIX)
+  ) {
+    return rawSource;
+  }
+
+  return `${LOCAL_IMAGE_DIRECTORY_PREFIX}${trimmedSource}`;
+}
+
 function renderImageHtml(imageToken, layout) {
   const attributes = [
-    `src="${escapeHtmlAttribute(imageToken.href || "")}"`,
+    `src="${escapeHtmlAttribute(resolveContentImageSource(imageToken.href))}"`,
     `alt="${escapeHtmlAttribute(imageToken.text || "")}"`,
   ];
 
@@ -480,6 +496,7 @@ module.exports = {
   renderImageBlock,
   renderImageHtml,
   renderMarkdownToHtml,
+  resolveContentImageSource,
   slugifyHeading,
   stripMarkdownFormatting,
 };

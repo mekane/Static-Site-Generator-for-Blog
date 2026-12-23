@@ -16,14 +16,14 @@ This extension adds layout control without changing existing Markdown image mean
 
 - Full Kramdown compatibility.
 - Arbitrary CSS in Markdown attributes.
-- Image cropping, captions, or responsive `srcset` generation.
+- Image cropping or responsive `srcset` generation.
 
 ## Syntax
 
 Authors may append a Kramdown-style attribute list immediately after a Markdown image:
 
 ```md
-![Alt text](img/photo.jpg "Optional title"){: .small .center }
+![Alt text](photo.jpg "Optional title"){: .small .center }
 ```
 
 General form:
@@ -39,6 +39,7 @@ Rules:
 - The attribute list should appear immediately after the image token; optional whitespace between the image and `{:` is allowed.
 - Only image tokens are supported by this extension.
 - The existing Markdown image syntax remains valid with or without an attribute list.
+- Local image sources are written relative to the entry's `img/` directory (for example, `photo.jpg`), and the generator automatically adds `img/` to the output `src`. External, root-relative, and `data:` URLs are left unchanged.
 - Unknown tokens are ignored for layout purposes.
 
 ## Supported Size Options
@@ -56,19 +57,19 @@ No recognized size token means the image keeps its default full-size behavior.
 Accepted class forms:
 
 ```md
-![Ship](img/ship.jpg){: .small }
-![Ship](img/ship.jpg){: .sm }
-![Ship](img/ship.jpg){: .medium }
-![Ship](img/ship.jpg){: .med }
-![Ship](img/ship.jpg){: .large }
-![Ship](img/ship.jpg){: .lg }
+![Ship](ship.jpg){: .small }
+![Ship](ship.jpg){: .sm }
+![Ship](ship.jpg){: .medium }
+![Ship](ship.jpg){: .med }
+![Ship](ship.jpg){: .large }
+![Ship](ship.jpg){: .lg }
 ```
 
 Accepted attribute forms:
 
 ```md
-![Ship](img/ship.jpg){: size="small" }
-![Ship](img/ship.jpg){: width="med" }
+![Ship](ship.jpg){: size="small" }
+![Ship](ship.jpg){: width="med" }
 ```
 
 Accepted attribute names for size presets: `size` and `width`.
@@ -87,15 +88,15 @@ Alignment controls where the image sits. The default alignment is `center`.
 Accepted class forms:
 
 ```md
-![Ship](img/ship.jpg){: .center }
-![Ship](img/ship.jpg){: .left }
-![Ship](img/ship.jpg){: .right }
+![Ship](ship.jpg){: .center }
+![Ship](ship.jpg){: .left }
+![Ship](ship.jpg){: .right }
 ```
 
 Accepted attribute form:
 
 ```md
-![Ship](img/ship.jpg){: align="left" }
+![Ship](ship.jpg){: align="left" }
 ```
 
 Accepted `align` values: `center`, `left`, `right`.
@@ -119,17 +120,17 @@ Rules:
 Accepted class forms:
 
 ```md
-![Ship](img/ship.jpg){: .left .wrap }
-![Ship](img/ship.jpg){: .right .flow }
-![Ship](img/ship.jpg){: .left .break }
-![Ship](img/ship.jpg){: .right .no-wrap }
+![Ship](ship.jpg){: .left .wrap }
+![Ship](ship.jpg){: .right .flow }
+![Ship](ship.jpg){: .left .break }
+![Ship](ship.jpg){: .right .no-wrap }
 ```
 
 Accepted attribute form:
 
 ```md
-![Ship](img/ship.jpg){: align="left" flow="wrap" }
-![Ship](img/ship.jpg){: align="right" flow="break" }
+![Ship](ship.jpg){: align="left" flow="wrap" }
+![Ship](ship.jpg){: align="right" flow="break" }
 ```
 
 Accepted `flow` values: `wrap`, `flow`, `inline`, `break`, `no-wrap`, `nowrap`.
@@ -146,37 +147,37 @@ Accepted `flow` values: `wrap`, `flow`, `inline`, `break`, `no-wrap`, `nowrap`.
 Default (centered, full size):
 
 ```md
-![Cruise ship](img/ship.jpg "Royal Caribbean")
+![Cruise ship](ship.jpg "Royal Caribbean")
 ```
 
 Small centered image:
 
 ```md
-![Cruise ship](img/ship.jpg "Royal Caribbean"){: .small }
+![Cruise ship](ship.jpg "Royal Caribbean"){: .small }
 ```
 
 Medium left-aligned image with text below:
 
 ```md
-![Cruise ship](img/ship.jpg "Royal Caribbean"){: .med .left }
+![Cruise ship](ship.jpg "Royal Caribbean"){: .med .left }
 ```
 
 Medium left-aligned image with text flowing alongside:
 
 ```md
-![Cruise ship](img/ship.jpg "Royal Caribbean"){: .med .left .wrap }
+![Cruise ship](ship.jpg "Royal Caribbean"){: .med .left .wrap }
 ```
 
 Large right-aligned image with text flowing alongside:
 
 ```md
-![Cruise ship](img/ship.jpg "Royal Caribbean"){: .large .right .flow }
+![Cruise ship](ship.jpg "Royal Caribbean"){: .large .right .flow }
 ```
 
 Explicit attribute form:
 
 ```md
-![Cruise ship](img/ship.jpg "Royal Caribbean"){: size="small" align="right" flow="break" }
+![Cruise ship](ship.jpg "Royal Caribbean"){: size="small" align="right" flow="break" }
 ```
 
 ## Rendering Rules
@@ -197,7 +198,7 @@ Explicit attribute form:
   - `image-size-large`
 - No recognized size token means no size class is added to the image.
 - The image `src`, `alt`, and `title` behavior remains unchanged. When `title` is present, it is also rendered as a visible `<figcaption>` below the image inside a `<figure>` wrapper.
-- Local `img/` paths and external URLs continue to work.
+- Local filenames resolve under the entry's `img/` directory, and external URLs continue to work.
 
 ### Example rendered HTML
 
@@ -360,7 +361,7 @@ Required cases:
 - `flow="wrap"` and `flow="break"` forms are accepted.
 - Center ignores flow tokens.
 - Case-insensitive tokens are accepted (for example `.Large`, `align="RIGHT"`, `flow="Wrap"`).
-- External image URLs and local `img/` paths still render correctly.
+- External image URLs and local image filenames under `img/` still render correctly.
 - Optional image titles still render correctly.
 - Unknown IAL tokens do not break image rendering.
 - Multiple tokens in the same category use the last recognized token.
@@ -368,7 +369,7 @@ Required cases:
 Example test input:
 
 ```md
-![Ship](img/ship.jpg "Cruise ship"){: .med .right .wrap }
+![Ship](ship.jpg "Cruise ship"){: .med .right .wrap }
 ```
 
 Expected HTML fragment:

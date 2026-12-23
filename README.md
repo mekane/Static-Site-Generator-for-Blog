@@ -10,7 +10,7 @@ Authors place Markdown and images in `content/`, run the generator, and copy the
 - Supports standard Markdown formatting using [`marked`](https://github.com/markedjs/marked).
 - Uses the first top-level `# Heading` as the page title and `<h1>`.
 - Builds a left sidebar from `##` and `###` headings with anchor links.
-- Supports external images and local images from an `img/` directory beside the Markdown file.
+- Supports external images and local images from an `img/` directory beside the Markdown file (just use the filename; `img/` is added automatically in the output).
 - Renders optional image hover titles as visible captions inside subtly bordered `<figure>` blocks.
 - Generates a top-level `blog/index.html` table of contents.
 - Includes a shared stylesheet with:
@@ -129,7 +129,7 @@ I played a solo campaign of ISS Vanguard.
 
 Notes about the campaign setup.
 
-![Ship](img/ship.jpg "ISS Vanguard ship")
+![Ship](ship.jpg "ISS Vanguard ship")
 ```
 
 This generates:
@@ -154,13 +154,19 @@ blog/
 
 ### Images
 
-Local image paths are relative to the Markdown file's directory:
+Local images live in the `img/` directory next to the Markdown file. Write only the filename in Markdown; the generator automatically adds `img/` to the `src` in the generated HTML:
 
 ```markdown
-![Alt text](img/photo.jpg)
+![Alt text](photo.jpg)
 ```
 
-External URLs also work:
+Generated HTML:
+
+```html
+<p class="image-block image-align-center"><img src="img/photo.jpg" alt="Alt text"></p>
+```
+
+An explicit `img/` prefix is still accepted for older content, so `![Alt text](img/photo.jpg)` produces the same output. External URLs, root-relative paths (`/...`), protocol-relative URLs (`//...`), and `data:` URLs are left unchanged:
 
 ```markdown
 ![Remote image](https://example.com/photo.jpg)
@@ -194,9 +200,9 @@ Caption figures get a subtle border around the image and caption with a thin div
 You can optionally control image size and alignment with a Kramdown-style attribute list immediately after the image:
 
 ```markdown
-![Ship](img/ship.jpg "Royal Caribbean"){: .small }
-![Ship](img/ship.jpg){: .med .left }
-![Ship](img/ship.jpg "Royal Caribbean"){: size="large" align="right" flow="wrap" }
+![Ship](ship.jpg "Royal Caribbean"){: .small }
+![Ship](ship.jpg){: .med .left }
+![Ship](ship.jpg "Royal Caribbean"){: size="large" align="right" flow="wrap" }
 ```
 
 Supported size tokens:

@@ -5,6 +5,7 @@ const {
   extractNavigationItems,
   extractPageTitle,
   parseMarkdownPage,
+  resolveContentImageSource,
   slugifyHeading,
 } = require("../src/lib/markdown-page");
 
@@ -232,4 +233,43 @@ test("parseMarkdownPage renders a visible, escaped caption below titled images",
     /<figure class="image-block image-align-center"><img src="img\/safe\.jpg" alt="Unsafe" title="Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;"><figcaption>Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/figcaption><\/figure>/
   );
   assert.doesNotMatch(page.contentHtml, /<script>/);
+});
+
+test("resolveContentImageSource prefixes local filenames and preserves non-local sources", () => {
+  assert.equal(resolveContentImageSource("photo.jpg"), "img/photo.jpg");
+  assert.equal(resolveContentImageSource("sub/photo.jpg"), "img/sub/photo.jpg");
+  assert.equal(resolveContentImageSource("img/photo.jpg"), "img/photo.jpg");
+  assert.equal(resolveContentImageSource("IMG/photo.jpg"), "IMG/photo.jpg");
+  assert.equal(resolveContentImageSource("https://example.com/photo.jpg"), "https://example.com/photo.jpg");
+  assert.equal(resolveContentImageSource("//example.com/photo.jpg"), "//example.com/photo.jpg");
+  assert.equal(resolveContentImageSource("/root/photo.jpg"), "/root/photo.jpg");
+  assert.equal(resolveContentImageSource("data:image/png;base64,AAAA"), "data:image/png;base64,AAAA");
+  assert.equal(resolveContentImageSource(""), "");
+});
+
+test("parseMarkdownPage adds img/ to bare local image URLs in rendered HTML", () => {
+  const markdown = [
+    "# Images",
+    "",
+    "![Harbor](harbor.jpg)",
+    "",
+    '![Ship](ship.jpg "Royal Caribbean"){: .small .right .wrap }',
+    "",
+    "![Remote](https://example.com/photo.png)",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="img\/harbor\.jpg" alt="Harbor"><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<figure class="image-block image-align-right image-flow-wrap"><img src="img\/ship\.jpg" alt="Ship" title="Royal Caribbean" class="image-size-small"><figcaption>Royal Caribbean<\/figcaption><\/figure>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="https:\/\/example.com\/photo\.png" alt="Remote"><\/p>/
+  );
 });
