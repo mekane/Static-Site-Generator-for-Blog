@@ -5,6 +5,7 @@
 - Requirements source: `docs/01-Requirements.md`
 - Assumptions below were reviewed and confirmed by the project owner.
 - This plan covers initial project setup and creation of the conversion script.
+- Later enhancements and confirmed decisions are documented in `README.md` and `docs/03`–`docs/06`; this plan is kept as the original baseline.
 
 ## Confirmed Assumptions
 
@@ -14,6 +15,7 @@
 4. **Local image assets**: copy each entry's local `img/` assets into the matching `blog/<entry>/img/` location so generated output is portable when copied to another web server.
 5. **Table of contents ordering**: the top-level `blog/index.html` lists discovered entries in deterministic order (by relative path) and uses each entry's top-level `#` title; fallback to the directory name if a title is missing.
 6. **Footer**: render a copyright footer pegged to the bottom of the page layout. The year is generated at build time and the owner name is configurable by a constant.
+7. **Heading scope**: sidebar navigation and anchor IDs are generated only from ATX `##` and `###` headings at the start of a line; setext headings and headings inside blockquotes are not indexed.
 
 ## Requirements Summary
 

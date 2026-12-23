@@ -214,7 +214,8 @@ test/site-generator.test.js        # add scan/skip/fail behavior tests
    - include title and headings;
    - remove Markdown formatting;
    - remove URLs and code;
-   - preserve readable prose, link text, and image alt text.
+   - preserve readable prose, link text, image alt text, and image captions from optional hover titles;
+   - remove valid and malformed image attribute lists (malformed unclosed lists should also emit a build warning — pending implementation).
 3. Implement `ignore-list.js`:
    - read `spellcheck-ignore.txt` and `pii-ignore.txt` from project root;
    - trim whitespace;
@@ -295,7 +296,7 @@ test/site-generator.test.js        # add scan/skip/fail behavior tests
 
 1. Implement `src/cli/preview-blog.js`:
    - force a fresh build by calling the generator directly;
-   - use the normal default scanners unless flags are later added;
+   - forward command-line arguments (including scanner flags) to `runCli`;
    - resolve the generated `blog/index.html`;
    - convert it to a `file://` URL;
    - call `browser-launcher.js`.
@@ -345,5 +346,10 @@ test/site-generator.test.js        # add scan/skip/fail behavior tests
 - Added the `npm run preview` command.
 - Added build scanners, ignore-file support, consolidated warning sections, and fail/skip CLI options.
 - Scoped the PII scan to person names only.
+- Preview forwards CLI flags to the build, so scan options apply to preview builds as well.
 - Updated `README.md` with build-check and preview usage.
 - Verified with `npm test`, `npm run generate`, fail-mode behavior, skip-mode behavior, and `npm run preview`.
+
+## Pending Implementation (Confirmed Decisions)
+
+- Strip malformed/unclosed `{: ...` image attribute lists from HTML and scanner text and emit a warning in the build logs (see `docs/05`).

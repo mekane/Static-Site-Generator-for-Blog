@@ -9,9 +9,9 @@ Authors place Markdown and images in `content/`, run the generator, and copy the
 - Converts each `content/<entry>/index.md` file into `blog/<entry>/index.html`.
 - Supports standard Markdown formatting using [`marked`](https://github.com/markedjs/marked).
 - Uses the first top-level `# Heading` as the page title and `<h1>`.
-- Builds a left sidebar from `##` and `###` headings with anchor links.
+- Builds a left sidebar from ATX `##` and `###` headings with anchor links.
 - Supports external images and local images from an `img/` directory beside the Markdown file (just use the filename; `img/` is added automatically in the output).
-- Wraps every image in a link that opens the full-size image in a new tab without adding visible borders or text.
+- Wraps standalone images in links that open the full-size image in a new tab without adding visible borders or text.
 - Renders optional image hover titles as visible captions inside subtly bordered `<figure>` blocks.
 - Generates a top-level `blog/index.html` table of contents.
 - Includes a shared stylesheet with:
@@ -151,7 +151,9 @@ blog/
 - The first `# Title` becomes the browser title and page `<h1>`.
 - `##` headings become level-one sidebar links.
 - `###` headings become indented level-two sidebar links.
+- Only ATX headings (`##` / `###` at the start of a line) are indexed; setext headings and headings inside blockquotes are not.
 - Duplicate heading text gets unique anchor IDs automatically.
+- Level 2 and level 3 headings always break below any wrapped images.
 
 ### Images
 
@@ -167,7 +169,7 @@ Generated HTML:
 <p class="image-block image-align-center"><a class="image-link" href="img/photo.jpg" target="_blank" rel="noopener noreferrer"><img src="img/photo.jpg" alt="Alt text"></a></p>
 ```
 
-Every image is wrapped in an `<a class="image-link">` pointing to the full-size image and opening in a new tab (`target="_blank" rel="noopener noreferrer"`). The link adds no borders or visible text; only the cursor changes on hover. Size classes scale the image on the page, but the link opens the original full-size image file. If you write your own Markdown link around an image, for example `[![Alt](photo.jpg)](https://example.com)`, that link is kept instead of adding a second wrapper.
+Every standalone image is wrapped in an `<a class="image-link">` pointing to the full-size image and opening in a new tab (`target="_blank" rel="noopener noreferrer"`). The link adds no borders or visible text; only the cursor changes on hover. Size classes scale the image on the page, but the link opens the original full-size image file. If you write your own Markdown link around an image, for example `[![Alt](photo.jpg)](https://example.com)`, that link is kept instead of adding a second wrapper, and layout attribute lists are not applied to it.
 
 An explicit `img/` prefix is still accepted for older content, so `![Alt text](img/photo.jpg)` produces the same output. External URLs, root-relative paths (`/...`), protocol-relative URLs (`//...`), and `data:` URLs are left unchanged:
 
@@ -229,9 +231,20 @@ For left/right images, you can control text flow:
 - `break` / `no-wrap` / `nowrap` = text starts below the image (default)
 - `wrap` / `flow` / `inline` = text flows alongside the image
 
-Level 2 (`##`) and level 3 (`###`) headings always break below any wrapped images, so a heading never appears beside a floated image.
+Layout attribute lists apply only to standalone images. Level 2 (`##`) and level 3 (`###`) headings always break below any wrapped images, so a heading never appears beside a floated image.
 
-Images are rendered inside a block wrapper (`<p>`, or `<figure>` when a caption is present) with layout classes so alignment and caption text stay aligned with the image. Attribute lists are consumed during rendering and excluded from scanner text, so layout tokens never appear on the page or in build warnings.
+Images are rendered inside a block wrapper (`<p>`, or `<figure>` when a caption is present) with layout classes so alignment and caption text stay aligned with the image. Valid attribute lists are consumed during rendering and excluded from scanner text, so layout tokens never appear on the page or in build warnings.
+
+## Decisions and follow-up
+
+Confirmed decisions and items queued for a code pass (specs in `docs/` are updated to match):
+
+- **Heading scope (current behavior)**: only ATX `##` and `###` headings at the start of a line get sidebar links and anchor IDs. Setext headings and headings inside blockquotes are not indexed.
+- **IALs on author-linked images (pending)**: IALs apply only to standalone images. Code changes are needed to suppress the stray raw `{: ... }` text that currently remains in HTML after `[![Alt](photo.jpg)](url){: .small }`.
+- **Malformed/unclosed IALs (pending)**: an unclosed `{: ...` should be stripped from both HTML and scanner text and reported as a warning in the build logs, so layout tokens cannot cause `--fail-on-spellcheck` failures.
+- **`data:` image links (pending)**: automatic full-size links should be skipped for `data:` image sources because browsers block top-level `data:` navigation; the `data:` `src` itself stays unchanged.
+- **Fenced code before `# Title` (pending fix)**: a `#` line inside a fenced code block before the real title is currently treated as the page title and removed from the code block; title extraction should ignore fenced code.
+- **Copyright owner names (intentional)**: `package.json` and generated footers use `Marty Kane` (configurable via `copyrightOwner`), while `content/LICENSE-ASSETS.md` uses the legal name `Martin Kane` for proprietary visual assets.
 
 ## Project layout
 

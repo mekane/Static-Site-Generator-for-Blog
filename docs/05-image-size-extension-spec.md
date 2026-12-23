@@ -2,9 +2,10 @@
 
 ## Status
 
-- Status: Draft
+- Status: Implemented (with confirmed follow-up items noted below)
 - Related requirement: support author-controlled image sizing and alignment in Markdown content
 - Current image syntax already supported: `![Alt text](image-url "Optional hover title")`
+- Related docs: `docs/01-Requirements.md` (Confirmed Addenda), `docs/06-image-size-alignment-plan.md`, `README.md`
 
 ## Goal
 
@@ -17,6 +18,8 @@ This extension adds layout control without changing existing Markdown image mean
 - Full Kramdown compatibility.
 - Arbitrary CSS in Markdown attributes.
 - Image cropping or responsive `srcset` generation.
+- Attribute lists applied to images inside author-written Markdown links (confirmed: standalone images only).
+- Automatic full-size links for `data:` image sources (confirmed: excluded because browsers block top-level `data:` navigation).
 
 ## Syntax
 
@@ -37,10 +40,11 @@ Rules:
 - The attribute list must start with `{:`.
 - The attribute list must end with `}`.
 - The attribute list should appear immediately after the image token; optional whitespace between the image and `{:` is allowed.
-- Only image tokens are supported by this extension.
+- Only standalone Markdown image tokens are supported by this extension. An attribute list after an author-written link around an image (for example `[![Alt](photo.jpg)](https://example.com){: .small }`) is not applied; emitting its raw text should be suppressed (pending implementation).
 - The existing Markdown image syntax remains valid with or without an attribute list.
-- Local image sources are written relative to the entry's `img/` directory (for example, `photo.jpg`), and the generator automatically adds `img/` to the output `src`. External, root-relative, and `data:` URLs are left unchanged.
+- Local image sources are written relative to the entry's `img/` directory (for example, `photo.jpg`), and the generator automatically adds `img/` to the output `src`. External, root-relative, protocol-relative, and `data:` URLs are left unchanged.
 - Unknown tokens are ignored for layout purposes.
+- A malformed/unclosed attribute list (`{: ...` with no closing `}`) is stripped from both HTML and scanner text and emits a warning in the build logs (pending implementation).
 
 ## Supported Size Options
 
@@ -140,7 +144,7 @@ Accepted `flow` values: `wrap`, `flow`, `inline`, `break`, `no-wrap`, `nowrap`.
 - No size token: image uses its existing default/full size.
 - No alignment token: image is centered.
 - Left/right with no flow token: text breaks below the image.
-- Images always render inside a surrounding paragraph/block wrapper so alignment is consistent.
+- Images always render inside a surrounding block wrapper (`<p>` by default, or `<figure>` when a caption is present) so alignment is consistent.
 
 ## Examples
 
@@ -197,9 +201,10 @@ Explicit attribute form:
   - `image-size-medium`
   - `image-size-large`
 - No recognized size token means no size class is added to the image.
-- The image `src`, `alt`, and `title` behavior remains unchanged. When `title` is present, it is also rendered as a visible `<figcaption>` below the image inside a `<figure>` wrapper.
-- Every image is wrapped in `<a class="image-link" href="..." target="_blank" rel="noopener noreferrer">` pointing to the full-size image file. Author-provided Markdown links around images are preserved without adding a duplicate wrapper.
+- The image `src`, `alt`, and `title` meaning remains unchanged. Local filenames gain an `img/` prefix in the output `src`. When `title` is present, it is also rendered as a visible `<figcaption>` below the image inside a `<figure>` wrapper.
+- Every standalone image is wrapped in `<a class="image-link" href="..." target="_blank" rel="noopener noreferrer">` pointing to the full-size image file. Author-provided Markdown links around images are preserved without adding a duplicate wrapper. `data:` image sources are excluded from the automatic link (pending implementation).
 - Local filenames resolve under the entry's `img/` directory, and external URLs continue to work.
+- Level 2 (`h2`) and level 3 (`h3`) headings have `clear: both`, so they always break below wrapped (`image-flow-wrap`) images.
 
 ### Example rendered HTML
 
@@ -270,6 +275,49 @@ Add/adjust rules in `src/styles/site.css`:
   height: auto;
 }
 
+.article-content figure.image-block {
+  display: table;
+  max-width: 100%;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.article-content figure.image-block img {
+  border: 0;
+}
+
+.article-content figure.image-align-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.article-content figure.image-align-left.image-flow-break {
+  margin-right: auto;
+}
+
+.article-content figure.image-align-right.image-flow-break {
+  margin-left: auto;
+}
+
+.article-content .image-block figcaption {
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.25rem 0.1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.article-content figure.image-align-left figcaption {
+  text-align: left;
+}
+
+.article-content figure.image-align-right figcaption {
+  text-align: right;
+}
+
 .article-content .image-align-center img {
   margin-left: auto;
   margin-right: auto;
@@ -300,6 +348,14 @@ Add/adjust rules in `src/styles/site.css`:
   margin: 0;
 }
 
+.article-content figure.image-align-left.image-flow-wrap img {
+  margin-right: auto;
+}
+
+.article-content figure.image-align-right.image-flow-wrap img {
+  margin-left: auto;
+}
+
 .article-content img.image-size-small {
   width: min(160px, 100%);
 }
@@ -323,6 +379,8 @@ Notes:
 
 - `min(..., 100%)` preserves the requested width on large screens while preventing overflow on small screens.
 - Wrapping uses floats so following text can flow alongside left/right images.
+- `h2` and `h3` clear floats so headings always break below wrapped images.
+- Caption `<figure>` elements shrink to fit the image/caption, get a subtle border and caption divider, and align with the image.
 - The article clearfix prevents floated images from escaping the content area.
 - Existing `img { max-width: 100%; height: auto; }` behavior remains compatible.
 
@@ -336,8 +394,8 @@ Suggested approach:
 
 1. Extend `src/lib/markdown-page.js` so image rendering detects supported image IAL tokens.
 2. Parse only the limited IAL subset needed for size, alignment, and flow presets.
-3. Emit a paragraph wrapper with alignment/flow classes and an `<img>` with optional size class.
-4. Keep default `marked` behavior for everything else.
+3. Emit a `<p>` wrapper (or `<figure>` when a hover-title caption is present) with alignment/flow classes and an `<img>` with optional size class.
+4. Wrap the image in the full-size link and keep default `marked` behavior for everything else.
 
 ### Parsing details
 
@@ -351,7 +409,8 @@ Suggested approach:
   - flow: `wrap|flow|inline|break|no-wrap|nowrap`
 - If multiple tokens in the same category are present, the last recognized token wins.
 - Unknown classes/attributes in the IAL are ignored.
-- If the IAL is malformed, leave the image output unchanged and keep the original text behavior as close as practical.
+- IALs apply only to standalone image tokens; an IAL following an author-written link around an image is ignored, and its raw text should not be emitted (pending implementation).
+- If the IAL is malformed (unclosed `{:`), leave the image output unchanged, strip the malformed IAL text from HTML and scanner text, and emit a warning in the build logs (pending implementation).
 - Implementation must avoid invalid nested `<p>` tags when emitting the image wrapper.
 
 ### Security/robustness constraints
@@ -371,7 +430,7 @@ Add or update unit tests in:
 
 Required cases:
 
-- Default image with no IAL renders centered and wrapped in a paragraph.
+- Default image with no IAL renders centered, wrapped in `<p>` (or `<figure>` when captioned), and linked to the full-size image.
 - `.small`, `.sm`, `.medium`, `.med`, `.large`, `.lg` map to the correct size class.
 - `size="small"` and `width="large"` forms are accepted.
 - `center`, `left`, and `right` map to the correct alignment class.
@@ -381,10 +440,14 @@ Required cases:
 - `flow="wrap"` and `flow="break"` forms are accepted.
 - Center ignores flow tokens.
 - Case-insensitive tokens are accepted (for example `.Large`, `align="RIGHT"`, `flow="Wrap"`).
-- External image URLs and local image filenames under `img/` still render correctly.
-- Optional image titles still render correctly.
+- External image URLs and bare local image filenames (resolved under `img/`) still render correctly.
+- Optional image titles still render as hover titles and visible `<figcaption>` captions.
 - Unknown IAL tokens do not break image rendering.
 - Multiple tokens in the same category use the last recognized token.
+- Captioned images respect size, alignment, and flow classes; `h2`/`h3` clear floated images.
+- Author-linked images are not double-wrapped, and IALs after them are not applied.
+- `data:` image sources do not get an automatic full-size link.
+- Unclosed `{:` IALs are stripped from HTML and scanner text and produce a build warning.
 
 Example test input:
 
@@ -400,20 +463,23 @@ Expected HTML fragment:
 
 ## Documentation Updates
 
-When implemented, update:
+Completed:
 
-- `README.md` with image sizing/alignment syntax and examples.
-- `docs/01-Requirements.md` or a follow-up requirements addendum if the feature becomes part of core content rules.
+- `README.md` documents image sizing/alignment, captions, full-size links, local filename resolution, and heading breaks.
+- `docs/01-Requirements.md` includes a Confirmed Addenda section for core content rules.
 
 ## Acceptance Criteria
 
-- Authors can add Kramdown-style image IAL tokens for size and alignment.
+- Authors can add Kramdown-style image IAL tokens for size and alignment on standalone images.
 - Supported size tokens: `small`, `sm`, `medium`, `med`, `large`, `lg`.
 - Small images render at 160px wide, medium at 320px wide, and large at 960px wide.
 - Images without a size token render at the existing default size.
 - Images without an alignment token are centered by default.
-- Images always render inside surrounding `<p>` block markup.
+- Images render inside `<p>` block markup, or `<figure>` when a hover-title caption is present.
 - Left and right alignment support both `break` (no text wrap) and `wrap` (text flows alongside).
-- Local and external images continue to work.
+- `h2` and `h3` headings always break below wrapped images.
+- Standalone images link to their full-size source in a new tab; author-linked images are excluded, and `data:` sources are excluded (pending implementation).
+- Local filenames are resolved under `img/`, and external image URLs continue to work.
+- Unclosed `{:` IALs are stripped from HTML and scanner text and emit a build warning (pending implementation).
 - The feature is covered by unit tests.
 - No new NPM dependency is required.
