@@ -280,6 +280,12 @@ a:focus-visible {
   border: 1px solid var(--border);
 }
 
+.article-content a.image-link {
+  display: block;
+  max-width: 100%;
+  text-decoration: none;
+}
+
 .article-content .image-block {
   margin: 0 0 1rem;
 }

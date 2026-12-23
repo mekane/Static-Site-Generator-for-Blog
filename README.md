@@ -11,6 +11,7 @@ Authors place Markdown and images in `content/`, run the generator, and copy the
 - Uses the first top-level `# Heading` as the page title and `<h1>`.
 - Builds a left sidebar from `##` and `###` headings with anchor links.
 - Supports external images and local images from an `img/` directory beside the Markdown file (just use the filename; `img/` is added automatically in the output).
+- Wraps every image in a link that opens the full-size image in a new tab without adding visible borders or text.
 - Renders optional image hover titles as visible captions inside subtly bordered `<figure>` blocks.
 - Generates a top-level `blog/index.html` table of contents.
 - Includes a shared stylesheet with:
@@ -163,8 +164,10 @@ Local images live in the `img/` directory next to the Markdown file. Write only 
 Generated HTML:
 
 ```html
-<p class="image-block image-align-center"><img src="img/photo.jpg" alt="Alt text"></p>
+<p class="image-block image-align-center"><a class="image-link" href="img/photo.jpg" target="_blank" rel="noopener noreferrer"><img src="img/photo.jpg" alt="Alt text"></a></p>
 ```
+
+Every image is wrapped in an `<a class="image-link">` pointing to the full-size image and opening in a new tab (`target="_blank" rel="noopener noreferrer"`). The link adds no borders or visible text; only the cursor changes on hover. Size classes scale the image on the page, but the link opens the original full-size image file. If you write your own Markdown link around an image, for example `[![Alt](photo.jpg)](https://example.com)`, that link is kept instead of adding a second wrapper.
 
 An explicit `img/` prefix is still accepted for older content, so `![Alt text](img/photo.jpg)` produces the same output. External URLs, root-relative paths (`/...`), protocol-relative URLs (`//...`), and `data:` URLs are left unchanged:
 
@@ -181,14 +184,16 @@ Any files in an entry's `img/` directory are copied into the matching output dir
 Add a quoted title to display a visible caption below the image. The title remains in the `title` attribute and is also rendered in a `<figcaption>`:
 
 ```markdown
-![Cruise ship](img/ship.jpg "Royal Caribbean cruise")
+![Cruise ship](ship.jpg "Royal Caribbean cruise")
 ```
 
 Generated HTML:
 
 ```html
 <figure class="image-block image-align-center">
-  <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean cruise">
+  <a class="image-link" href="img/ship.jpg" target="_blank" rel="noopener noreferrer">
+    <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean cruise">
+  </a>
   <figcaption>Royal Caribbean cruise</figcaption>
 </figure>
 ```

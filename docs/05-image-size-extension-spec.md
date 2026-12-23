@@ -198,6 +198,7 @@ Explicit attribute form:
   - `image-size-large`
 - No recognized size token means no size class is added to the image.
 - The image `src`, `alt`, and `title` behavior remains unchanged. When `title` is present, it is also rendered as a visible `<figcaption>` below the image inside a `<figure>` wrapper.
+- Every image is wrapped in `<a class="image-link" href="..." target="_blank" rel="noopener noreferrer">` pointing to the full-size image file. Author-provided Markdown links around images are preserved without adding a duplicate wrapper.
 - Local filenames resolve under the entry's `img/` directory, and external URLs continue to work.
 
 ### Example rendered HTML
@@ -206,7 +207,9 @@ Default centered image with a hover-title caption:
 
 ```html
 <figure class="image-block image-align-center">
-  <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean">
+  <a class="image-link" href="img/ship.jpg" target="_blank" rel="noopener noreferrer">
+    <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean">
+  </a>
   <figcaption>Royal Caribbean</figcaption>
 </figure>
 ```
@@ -215,7 +218,9 @@ Small centered image with a hover-title caption:
 
 ```html
 <figure class="image-block image-align-center">
-  <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean" class="image-size-small">
+  <a class="image-link" href="img/ship.jpg" target="_blank" rel="noopener noreferrer">
+    <img src="img/ship.jpg" alt="Cruise ship" title="Royal Caribbean" class="image-size-small">
+  </a>
   <figcaption>Royal Caribbean</figcaption>
 </figure>
 ```
@@ -224,7 +229,9 @@ Left-aligned image with text breaking below:
 
 ```html
 <p class="image-block image-align-left image-flow-break">
-  <img src="img/ship.jpg" alt="Cruise ship" class="image-size-medium">
+  <a class="image-link" href="img/ship.jpg" target="_blank" rel="noopener noreferrer">
+    <img src="img/ship.jpg" alt="Cruise ship" class="image-size-medium">
+  </a>
 </p>
 ```
 
@@ -232,7 +239,9 @@ Right-aligned image with text flowing alongside:
 
 ```html
 <p class="image-block image-align-right image-flow-wrap">
-  <img src="img/ship.jpg" alt="Cruise ship" class="image-size-medium">
+  <a class="image-link" href="img/ship.jpg" target="_blank" rel="noopener noreferrer">
+    <img src="img/ship.jpg" alt="Cruise ship" class="image-size-medium">
+  </a>
 </p>
 ```
 
@@ -241,6 +250,12 @@ Right-aligned image with text flowing alongside:
 Add/adjust rules in `src/styles/site.css`:
 
 ```css
+.article-content a.image-link {
+  display: block;
+  max-width: 100%;
+  text-decoration: none;
+}
+
 .article-content .image-block {
   margin: 0 0 1rem;
 }
@@ -375,7 +390,7 @@ Example test input:
 Expected HTML fragment:
 
 ```html
-<figure class="image-block image-align-right image-flow-wrap"><img src="img/ship.jpg" alt="Ship" title="Cruise ship" class="image-size-medium"><figcaption>Cruise ship</figcaption></figure>
+<figure class="image-block image-align-right image-flow-wrap"><a class="image-link" href="img/ship.jpg" target="_blank" rel="noopener noreferrer"><img src="img/ship.jpg" alt="Ship" title="Cruise ship" class="image-size-medium"></a><figcaption>Cruise ship</figcaption></figure>
 ```
 
 ## Documentation Updates

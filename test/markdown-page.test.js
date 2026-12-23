@@ -78,11 +78,11 @@ test("parseMarkdownPage renders markdown content and injects heading ids", () =>
   assert.match(page.contentHtml, /<li>Mission 1<\/li>/);
   assert.match(
     page.contentHtml,
-    /<figure class="image-block image-align-center"><img src="img\/ship.jpg" alt="Ship" title="ISS Vanguard"><figcaption>ISS Vanguard<\/figcaption><\/figure>/
+    /<figure class="image-block image-align-center"><a class="image-link" href="img\/ship.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/ship.jpg" alt="Ship" title="ISS Vanguard"><\/a><figcaption>ISS Vanguard<\/figcaption><\/figure>/
   );
   assert.match(
     page.contentHtml,
-    /<figure class="image-block image-align-center"><img src="https:\/\/example.com\/photo.png" alt="Remote" title="Remote"><figcaption>Remote<\/figcaption><\/figure>/
+    /<figure class="image-block image-align-center"><a class="image-link" href="https:\/\/example.com\/photo.png" target="_blank" rel="noopener noreferrer"><img src="https:\/\/example.com\/photo.png" alt="Remote" title="Remote"><\/a><figcaption>Remote<\/figcaption><\/figure>/
   );
 });
 
@@ -103,19 +103,19 @@ test("parseMarkdownPage applies image size and alignment attributes", () => {
 
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="img\/small.jpg" alt="Small" class="image-size-small"><\/p>/
+    /<p class="image-block image-align-center"><a class="image-link" href="img\/small.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/small.jpg" alt="Small" class="image-size-small"><\/a><\/p>/
   );
   assert.match(
     page.contentHtml,
-    /<figure class="image-block image-align-left image-flow-break"><img src="img\/med.jpg" alt="Medium" title="Medium" class="image-size-medium"><figcaption>Medium<\/figcaption><\/figure>/
+    /<figure class="image-block image-align-left image-flow-break"><a class="image-link" href="img\/med.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/med.jpg" alt="Medium" title="Medium" class="image-size-medium"><\/a><figcaption>Medium<\/figcaption><\/figure>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-right image-flow-wrap"><img src="img\/large.jpg" alt="Large" class="image-size-large"><\/p>/
+    /<p class="image-block image-align-right image-flow-wrap"><a class="image-link" href="img\/large.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/large.jpg" alt="Large" class="image-size-large"><\/a><\/p>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="https:\/\/example.com\/pic.png" alt="Default"><\/p>/
+    /<p class="image-block image-align-center"><a class="image-link" href="https:\/\/example.com\/pic.png" target="_blank" rel="noopener noreferrer"><img src="https:\/\/example.com\/pic.png" alt="Default"><\/a><\/p>/
   );
 });
 
@@ -134,15 +134,15 @@ test("parseMarkdownPage supports flow aliases and keeps unknown image attributes
 
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-left image-flow-wrap"><img src="img\/wrap.jpg" alt="Wrap" class="image-size-large"><\/p>/
+    /<p class="image-block image-align-left image-flow-wrap"><a class="image-link" href="img\/wrap.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/wrap.jpg" alt="Wrap" class="image-size-large"><\/a><\/p>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-right image-flow-break"><img src="img\/break.jpg" alt="Break" class="image-size-medium"><\/p>/
+    /<p class="image-block image-align-right image-flow-break"><a class="image-link" href="img\/break.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/break.jpg" alt="Break" class="image-size-medium"><\/a><\/p>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-left image-flow-break"><img src="img\/ok.jpg" alt="Unknown"><\/p>/
+    /<p class="image-block image-align-left image-flow-break"><a class="image-link" href="img\/ok.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/ok.jpg" alt="Unknown"><\/a><\/p>/
   );
   assert.doesNotMatch(page.contentHtml, /mystery|foo="bar"/);
 });
@@ -160,7 +160,7 @@ test("parseMarkdownPage wraps consecutive images and applies each image IAL", ()
 
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="img\/a.jpg" alt="A"><\/p>\n<p class="image-block image-align-left image-flow-wrap"><img src="img\/b.jpg" alt="B" class="image-size-small"><\/p>\n<p class="image-block image-align-center"><img src="img\/c.jpg" alt="C" class="image-size-large"><\/p>/
+    /<p class="image-block image-align-center"><a class="image-link" href="img\/a.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/a.jpg" alt="A"><\/a><\/p>\n<p class="image-block image-align-left image-flow-wrap"><a class="image-link" href="img\/b.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/b.jpg" alt="B" class="image-size-small"><\/a><\/p>\n<p class="image-block image-align-center"><a class="image-link" href="img\/c.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/c.jpg" alt="C" class="image-size-large"><\/a><\/p>/
   );
   assert.doesNotMatch(page.contentHtml, /\{:|image-size-.*image-size-.*image-size-/s);
 });
@@ -182,11 +182,11 @@ test("parseMarkdownPage consumes image IALs in mixed text-and-image paragraphs",
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-right image-flow-wrap"><img src="img\/memphis-bbq\.png" alt="Memphis BBQ" class="image-size-medium"><\/p>/
+    /<p class="image-block image-align-right image-flow-wrap"><a class="image-link" href="img\/memphis-bbq\.png" target="_blank" rel="noopener noreferrer"><img src="img\/memphis-bbq\.png" alt="Memphis BBQ" class="image-size-medium"><\/a><\/p>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-left image-flow-wrap"><img src="img\/memphis-bbq-food\.png" alt="Memphis BBQ food" class="image-size-large"><\/p>/
+    /<p class="image-block image-align-left image-flow-wrap"><a class="image-link" href="img\/memphis-bbq-food\.png" target="_blank" rel="noopener noreferrer"><img src="img\/memphis-bbq-food\.png" alt="Memphis BBQ food" class="image-size-large"><\/a><\/p>/
   );
   assert.doesNotMatch(page.contentHtml, /\{:/);
 });
@@ -204,11 +204,11 @@ test("parseMarkdownPage consumes image IALs when prose follows in the same parag
 
   assert.match(
     page.contentHtml,
-    /<p>Before<\/p>\n<p class="image-block image-align-left image-flow-wrap"><img src="img\/a\.png" alt="A" class="image-size-small"><\/p>\n<p>after\.<\/p>/
+    /<p>Before<\/p>\n<p class="image-block image-align-left image-flow-wrap"><a class="image-link" href="img\/a\.png" target="_blank" rel="noopener noreferrer"><img src="img\/a\.png" alt="A" class="image-size-small"><\/a><\/p>\n<p>after\.<\/p>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="img\/b\.png" alt="B" class="image-size-large"><\/p>\n<p>and more text\.<\/p>/
+    /<p class="image-block image-align-center"><a class="image-link" href="img\/b\.png" target="_blank" rel="noopener noreferrer"><img src="img\/b\.png" alt="B" class="image-size-large"><\/a><\/p>\n<p>and more text\.<\/p>/
   );
   assert.doesNotMatch(page.contentHtml, /\{:/);
 });
@@ -226,11 +226,11 @@ test("parseMarkdownPage renders a visible, escaped caption below titled images",
 
   assert.match(
     page.contentHtml,
-    /<figure class="image-block image-align-right image-flow-wrap"><img src="img\/ship\.jpg" alt="Ship" title="Royal Caribbean" class="image-size-small"><figcaption>Royal Caribbean<\/figcaption><\/figure>/
+    /<figure class="image-block image-align-right image-flow-wrap"><a class="image-link" href="img\/ship\.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/ship\.jpg" alt="Ship" title="Royal Caribbean" class="image-size-small"><\/a><figcaption>Royal Caribbean<\/figcaption><\/figure>/
   );
   assert.match(
     page.contentHtml,
-    /<figure class="image-block image-align-center"><img src="img\/safe\.jpg" alt="Unsafe" title="Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;"><figcaption>Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/figcaption><\/figure>/
+    /<figure class="image-block image-align-center"><a class="image-link" href="img\/safe\.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/safe\.jpg" alt="Unsafe" title="Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;"><\/a><figcaption>Caption &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/figcaption><\/figure>/
   );
   assert.doesNotMatch(page.contentHtml, /<script>/);
 });
@@ -262,14 +262,36 @@ test("parseMarkdownPage adds img/ to bare local image URLs in rendered HTML", ()
 
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="img\/harbor\.jpg" alt="Harbor"><\/p>/
+    /<p class="image-block image-align-center"><a class="image-link" href="img\/harbor\.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/harbor\.jpg" alt="Harbor"><\/a><\/p>/
   );
   assert.match(
     page.contentHtml,
-    /<figure class="image-block image-align-right image-flow-wrap"><img src="img\/ship\.jpg" alt="Ship" title="Royal Caribbean" class="image-size-small"><figcaption>Royal Caribbean<\/figcaption><\/figure>/
+    /<figure class="image-block image-align-right image-flow-wrap"><a class="image-link" href="img\/ship\.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/ship\.jpg" alt="Ship" title="Royal Caribbean" class="image-size-small"><\/a><figcaption>Royal Caribbean<\/figcaption><\/figure>/
   );
   assert.match(
     page.contentHtml,
-    /<p class="image-block image-align-center"><img src="https:\/\/example.com\/photo\.png" alt="Remote"><\/p>/
+    /<p class="image-block image-align-center"><a class="image-link" href="https:\/\/example.com\/photo\.png" target="_blank" rel="noopener noreferrer"><img src="https:\/\/example.com\/photo\.png" alt="Remote"><\/a><\/p>/
   );
+});
+
+test("parseMarkdownPage opens full-size images in a new tab without double-wrapping author links", () => {
+  const markdown = [
+    "# Images",
+    "",
+    "![Harbor](harbor.jpg){: .small }",
+    "",
+    "[![Custom link](custom.jpg)](https://example.com/gallery)",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><a class="image-link" href="img\/harbor\.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/harbor\.jpg" alt="Harbor" class="image-size-small"><\/a><\/p>/
+  );
+  assert.match(
+    page.contentHtml,
+    /<p><a href="https:\/\/example.com\/gallery"><img src="img\/custom\.jpg" alt="Custom link"><\/a><\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /<a[^>]*image-link[^>]*><a/);
 });

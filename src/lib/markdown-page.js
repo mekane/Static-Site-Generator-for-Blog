@@ -307,6 +307,11 @@ function resolveContentImageSource(source) {
   return `${LOCAL_IMAGE_DIRECTORY_PREFIX}${trimmedSource}`;
 }
 
+function wrapImageInFullSizeLink(imageHtml, imageToken) {
+  const resolvedSource = resolveContentImageSource(imageToken.href);
+  return `<a class="image-link" href="${escapeHtmlAttribute(resolvedSource)}" target="_blank" rel="noopener noreferrer">${imageHtml}</a>`;
+}
+
 function renderImageHtml(imageToken, layout) {
   const attributes = [
     `src="${escapeHtmlAttribute(resolveContentImageSource(imageToken.href))}"`,
@@ -330,12 +335,12 @@ function renderImageBlock(imageToken, layout) {
     wrapperClasses.push(layout.flowClass);
   }
 
-  const imageHtml = renderImageHtml(imageToken, layout);
+  const linkedImageHtml = wrapImageInFullSizeLink(renderImageHtml(imageToken, layout), imageToken);
   if (imageToken.title) {
-    return `<figure class="${wrapperClasses.join(" ")}">${imageHtml}<figcaption>${escapeHtmlText(imageToken.title)}</figcaption></figure>\n`;
+    return `<figure class="${wrapperClasses.join(" ")}">${linkedImageHtml}<figcaption>${escapeHtmlText(imageToken.title)}</figcaption></figure>\n`;
   }
 
-  return `<p class="${wrapperClasses.join(" ")}">${imageHtml}</p>\n`;
+  return `<p class="${wrapperClasses.join(" ")}">${linkedImageHtml}</p>\n`;
 }
 
 function createMarkdownRenderer(navigationItems) {
@@ -439,8 +444,25 @@ function createMarkdownRenderer(navigationItems) {
     return renderedParts.join("");
   }
 
+  const defaultLinkRenderer = renderer.link;
+  let activeLinkDepth = 0;
+
+  renderer.link = function renderLink(token) {
+    activeLinkDepth += 1;
+    try {
+      return defaultLinkRenderer.call(this, token);
+    } finally {
+      activeLinkDepth -= 1;
+    }
+  };
+
   renderer.image = function renderImage(token) {
-    return renderImageHtml(token, getDefaultImageLayout());
+    const imageHtml = renderImageHtml(token, getDefaultImageLayout());
+    if (activeLinkDepth > 0) {
+      return imageHtml;
+    }
+
+    return wrapImageInFullSizeLink(imageHtml, token);
   };
 
   renderer.paragraph = function renderParagraph(token) {
