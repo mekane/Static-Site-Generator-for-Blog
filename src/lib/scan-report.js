@@ -17,6 +17,11 @@ function formatPiiFinding(finding) {
   return `- ${source}: possible person name "${finding.value}"${describeCount(finding.count)}`;
 }
 
+function formatContentWarning(warning) {
+  const source = warning.source || "unknown source";
+  return `- ${source}: malformed image attribute list "${warning.value}" (missing closing "}")`;
+}
+
 function formatSection(title, findings, formatFinding) {
   const lines = [`== ${title} ==`];
 
@@ -52,11 +57,18 @@ function formatScanReport(result, options) {
     ));
   }
 
+  sections.push(formatSection(
+    "Content warnings",
+    result && result.contentWarnings,
+    formatContentWarning
+  ));
+
   return sections.join("\n\n");
 }
 
 module.exports = {
   describeCount,
+  formatContentWarning,
   formatPiiFinding,
   formatScanReport,
   formatSection,

@@ -3,7 +3,7 @@
 ## Status
 
 - Spec source: `docs/05-image-size-extension-spec.md`
-- Implementation status: completed (later enhancements documented in `docs/05` and `README.md`; malformed IAL stripping/warning pending implementation)
+- Implementation status: completed (later enhancements documented in `docs/05` and `README.md`)
 
 ## Plan
 

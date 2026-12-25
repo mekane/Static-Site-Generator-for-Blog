@@ -21,8 +21,20 @@ function removeInlineCode(text) {
   return text.replace(/`[^`\n]*`/g, "");
 }
 
+const IMAGE_WITH_OPTIONAL_LINK_PATTERN =
+  "\\[?[ \\t]*!\\[[^\\]]*\\]\\([^)\\n]*\\)(?:\\]\\([^)\\n]*\\))?";
+
 function removeImageAttributeLists(text) {
-  return text.replace(/[ \t]*\{:[^}]*\}/g, "");
+  return text
+    .replace(
+      new RegExp(`(${IMAGE_WITH_OPTIONAL_LINK_PATTERN})[ \\t]*\\{:[^}\\n]*\\}`, "g"),
+      "$1"
+    )
+    .replace(
+      new RegExp(`(${IMAGE_WITH_OPTIONAL_LINK_PATTERN})[ \\t]*\\{:[^\\n}]*`, "g"),
+      "$1"
+    )
+    .replace(/[ \t]*\{:[^}\n]*\}/g, "");
 }
 
 function removeUrlsAndHtml(text) {
@@ -56,8 +68,8 @@ function extractPlainTextFromMarkdown(markdownSource) {
 
   text = removeFencedCodeBlocks(text);
   text = removeInlineCode(text);
-  text = removeMarkdownLinksAndImages(text);
   text = removeImageAttributeLists(text);
+  text = removeMarkdownLinksAndImages(text);
   text = removeUrlsAndHtml(text);
   text = removeMarkdownStructure(text);
   text = removeEmphasisMarkers(text);

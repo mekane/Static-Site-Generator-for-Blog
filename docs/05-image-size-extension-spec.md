@@ -2,7 +2,7 @@
 
 ## Status
 
-- Status: Implemented (with confirmed follow-up items noted below)
+- Status: Implemented
 - Related requirement: support author-controlled image sizing and alignment in Markdown content
 - Current image syntax already supported: `![Alt text](image-url "Optional hover title")`
 - Related docs: `docs/01-Requirements.md` (Confirmed Addenda), `docs/06-image-size-alignment-plan.md`, `README.md`
@@ -40,11 +40,11 @@ Rules:
 - The attribute list must start with `{:`.
 - The attribute list must end with `}`.
 - The attribute list should appear immediately after the image token; optional whitespace between the image and `{:` is allowed.
-- Only standalone Markdown image tokens are supported by this extension. An attribute list after an author-written link around an image (for example `[![Alt](photo.jpg)](https://example.com){: .small }`) is not applied; emitting its raw text should be suppressed (pending implementation).
+- Only standalone Markdown image tokens are supported by this extension. An attribute list after an author-written link around an image (for example `[![Alt](photo.jpg)](https://example.com){: .small }`) is ignored and not emitted in HTML.
 - The existing Markdown image syntax remains valid with or without an attribute list.
 - Local image sources are written relative to the entry's `img/` directory (for example, `photo.jpg`), and the generator automatically adds `img/` to the output `src`. External, root-relative, protocol-relative, and `data:` URLs are left unchanged.
 - Unknown tokens are ignored for layout purposes.
-- A malformed/unclosed attribute list (`{: ...` with no closing `}`) is stripped from both HTML and scanner text and emits a warning in the build logs (pending implementation).
+- A malformed/unclosed attribute list (`{: ...` with no closing `}`) is stripped from both HTML and scanner text and emits a warning in the `== Content warnings ==` section of the build logs.
 
 ## Supported Size Options
 
@@ -202,7 +202,7 @@ Explicit attribute form:
   - `image-size-large`
 - No recognized size token means no size class is added to the image.
 - The image `src`, `alt`, and `title` meaning remains unchanged. Local filenames gain an `img/` prefix in the output `src`. When `title` is present, it is also rendered as a visible `<figcaption>` below the image inside a `<figure>` wrapper.
-- Every standalone image is wrapped in `<a class="image-link" href="..." target="_blank" rel="noopener noreferrer">` pointing to the full-size image file. Author-provided Markdown links around images are preserved without adding a duplicate wrapper. `data:` image sources are excluded from the automatic link (pending implementation).
+- Every standalone image is wrapped in `<a class="image-link" href="..." target="_blank" rel="noopener noreferrer">` pointing to the full-size image file. Author-provided Markdown links around images are preserved without adding a duplicate wrapper. `data:` image sources are excluded from the automatic link.
 - Local filenames resolve under the entry's `img/` directory, and external URLs continue to work.
 - Level 2 (`h2`) and level 3 (`h3`) headings have `clear: both`, so they always break below wrapped (`image-flow-wrap`) images.
 
@@ -409,8 +409,8 @@ Suggested approach:
   - flow: `wrap|flow|inline|break|no-wrap|nowrap`
 - If multiple tokens in the same category are present, the last recognized token wins.
 - Unknown classes/attributes in the IAL are ignored.
-- IALs apply only to standalone image tokens; an IAL following an author-written link around an image is ignored, and its raw text should not be emitted (pending implementation).
-- If the IAL is malformed (unclosed `{:`), leave the image output unchanged, strip the malformed IAL text from HTML and scanner text, and emit a warning in the build logs (pending implementation).
+- IALs apply only to standalone image tokens; an IAL following an author-written link around an image is ignored, and its raw text is not emitted.
+- If the IAL is malformed (unclosed `{:`), leave the image output unchanged, strip the malformed IAL text from HTML and scanner text, and emit a warning in the `== Content warnings ==` section of the build logs.
 - Implementation must avoid invalid nested `<p>` tags when emitting the image wrapper.
 
 ### Security/robustness constraints
@@ -478,8 +478,8 @@ Completed:
 - Images render inside `<p>` block markup, or `<figure>` when a hover-title caption is present.
 - Left and right alignment support both `break` (no text wrap) and `wrap` (text flows alongside).
 - `h2` and `h3` headings always break below wrapped images.
-- Standalone images link to their full-size source in a new tab; author-linked images are excluded, and `data:` sources are excluded (pending implementation).
+- Standalone images link to their full-size source in a new tab; author-linked images and `data:` sources are excluded.
 - Local filenames are resolved under `img/`, and external image URLs continue to work.
-- Unclosed `{:` IALs are stripped from HTML and scanner text and emit a build warning (pending implementation).
+- Unclosed `{:` IALs are stripped from HTML and scanner text and emit a warning in `== Content warnings ==`.
 - The feature is covered by unit tests.
 - No new NPM dependency is required.

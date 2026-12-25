@@ -196,6 +196,36 @@ test("generateBlogSite blocks all output when fail-on-pii finds a person name", 
   assert.equal(fs.existsSync(path.join(tempRoot, "blog")), false);
 });
 
+test("generateBlogSite collects source-labeled content warnings without blocking output", () => {
+  const tempRoot = createTemporaryDirectory();
+  const contentRoot = path.join(tempRoot, "content");
+  const markdown = "# Entry\n\n![A](a.jpg){: .small .wrap\n\nNext paragraph.";
+  writeFile(path.join(contentRoot, "2026", "index.md"), markdown);
+
+  let observedPlainText = "";
+  const result = generateBlogSite({
+    projectRoot: tempRoot,
+    contentDirectory: "content",
+    outputDirectory: "blog",
+    spellcheckScanner: {
+      scan(text) {
+        observedPlainText = text;
+        return [];
+      },
+    },
+    failOnSpellcheck: true,
+  });
+
+  assert.deepEqual(result.contentWarnings, [
+    { source: "content/2026/index.md", value: "{: .small .wrap" },
+  ]);
+  assert.equal(result.blocked, false);
+  assert.equal(result.outputChanged, true);
+  assert.equal(observedPlainText, "Entry A Next paragraph.");
+  const generatedHtml = fs.readFileSync(path.join(tempRoot, "blog", "2026", "index.html"), "utf8");
+  assert.doesNotMatch(generatedHtml, /\{:|small|wrap/);
+});
+
 test("shared stylesheet clears floated images before level 2 and 3 headings", () => {
   const stylesheetPath = path.join(__dirname, "..", "src", "styles", "site.css");
   const stylesheet = fs.readFileSync(stylesheetPath, "utf8");

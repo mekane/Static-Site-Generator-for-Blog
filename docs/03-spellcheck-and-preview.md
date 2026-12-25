@@ -35,4 +35,4 @@ Add an npm `preview` command that runs the latest build (forced) and opens the o
 
 ## 4. Malformed image attribute lists
 
-- An unclosed `{: ...` image attribute list is stripped from both HTML output and scanner text, and a warning is printed in the build logs (implementation pending; see `docs/05`).
+- An unclosed `{: ...` image attribute list is stripped from both HTML output and scanner text, and a warning is printed in the `== Content warnings ==` section of the build logs (see `docs/05`).

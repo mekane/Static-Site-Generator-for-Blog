@@ -102,6 +102,8 @@ function prepareBlogEntryPage(entry, options) {
     copyrightYear: settings.copyrightYear,
   });
 
+  const sourceLabel = getSourceLabel(projectRoot, entry.sourceMarkdownPath);
+
   return {
     entry,
     title: pageModel.title,
@@ -109,7 +111,11 @@ function prepareBlogEntryPage(entry, options) {
     relativeRoot,
     markdownSource,
     plainText: extractPlainTextFromMarkdown(markdownSource),
-    sourceLabel: getSourceLabel(projectRoot, entry.sourceMarkdownPath),
+    sourceLabel,
+    contentWarnings: (pageModel.contentWarnings || []).map((warning) => ({
+      ...warning,
+      source: sourceLabel,
+    })),
   };
 }
 
@@ -183,6 +189,7 @@ function generateBlogSite(options) {
 
   const spellcheckFindings = collectFindings(settings.spellcheckScanner, preparedPages);
   const piiFindings = collectFindings(settings.piiScanner, preparedPages);
+  const contentWarnings = preparedPages.flatMap((preparedPage) => preparedPage.contentWarnings);
   const failureReasons = buildFailureReasons(spellcheckFindings, piiFindings, settings);
   const blocked = failureReasons.length > 0;
 
@@ -194,6 +201,7 @@ function generateBlogSite(options) {
     scannedEntryCount: preparedPages.length,
     spellcheckFindings,
     piiFindings,
+    contentWarnings,
     blocked,
     failureReasons,
   };

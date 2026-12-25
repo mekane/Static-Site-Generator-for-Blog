@@ -88,7 +88,7 @@ npm run generate -- --fail-on-pii
 node src/cli/generate-blog.js content blog --skip-spellcheck --skip-pii
 ```
 
-Warnings are printed in two separate sections at the end of the build log. By default, warnings do not stop output from being written. A `--fail-on-...` flag stops the build before `blog/` is changed when that scanner finds warnings.
+Warnings are printed in three separate sections at the end of the build log (`== Spellcheck warnings ==`, `== PII scan warnings ==`, and `== Content warnings ==`). By default, warnings do not stop output from being written. A `--fail-on-...` flag stops the build before `blog/` is changed when that scanner finds warnings.
 
 The skip and fail options for the same scanner are mutually exclusive.
 
@@ -233,18 +233,15 @@ For left/right images, you can control text flow:
 
 Layout attribute lists apply only to standalone images. Level 2 (`##`) and level 3 (`###`) headings always break below any wrapped images, so a heading never appears beside a floated image.
 
-Images are rendered inside a block wrapper (`<p>`, or `<figure>` when a caption is present) with layout classes so alignment and caption text stay aligned with the image. Valid attribute lists are consumed during rendering and excluded from scanner text, so layout tokens never appear on the page or in build warnings.
+Images are rendered inside a block wrapper (`<p>`, or `<figure>` when a caption is present) with layout classes so alignment and caption text stay aligned with the image. Attribute lists are consumed during rendering and excluded from scanner text, so layout tokens never appear on the page or in build warnings. An unclosed attribute list (`{: ...` without `}`) is also stripped from both HTML and scanner text and reported under `== Content warnings ==` in the build log.
 
-## Decisions and follow-up
+## Confirmed decisions
 
-Confirmed decisions and items queued for a code pass (specs in `docs/` are updated to match):
-
-- **Heading scope (current behavior)**: only ATX `##` and `###` headings at the start of a line get sidebar links and anchor IDs. Setext headings and headings inside blockquotes are not indexed.
-- **IALs on author-linked images (pending)**: IALs apply only to standalone images. Code changes are needed to suppress the stray raw `{: ... }` text that currently remains in HTML after `[![Alt](photo.jpg)](url){: .small }`.
-- **Malformed/unclosed IALs (pending)**: an unclosed `{: ...` should be stripped from both HTML and scanner text and reported as a warning in the build logs, so layout tokens cannot cause `--fail-on-spellcheck` failures.
-- **`data:` image links (pending)**: automatic full-size links should be skipped for `data:` image sources because browsers block top-level `data:` navigation; the `data:` `src` itself stays unchanged.
-- **Fenced code before `# Title` (pending fix)**: a `#` line inside a fenced code block before the real title is currently treated as the page title and removed from the code block; title extraction should ignore fenced code.
-- **Copyright owner names (intentional)**: `package.json` and generated footers use `Marty Kane` (configurable via `copyrightOwner`), while `content/LICENSE-ASSETS.md` uses the legal name `Martin Kane` for proprietary visual assets.
+- **Heading scope**: only ATX `##` and `###` headings at the start of a line get sidebar links and anchor IDs. Setext headings and headings inside blockquotes are not indexed. Title detection and removal ignore fenced code blocks.
+- **IALs on author-linked images**: layout attribute lists apply only to standalone images. An IAL after an author-written image link (for example `[![Alt](photo.jpg)](url){: .small }`) is ignored and not emitted in HTML.
+- **Malformed/unclosed IALs**: an unclosed `{: ...` is stripped from HTML and scanner text and reported in the `== Content warnings ==` section, so layout tokens cannot cause `--fail-on-spellcheck` failures.
+- **`data:` image links**: automatic full-size links are skipped for `data:` image sources because browsers block top-level `data:` navigation; the `data:` `src` itself stays unchanged.
+- **Copyright owner names**: `package.json` and generated footers use `Marty Kane` (configurable via `copyrightOwner`), while `content/LICENSE-ASSETS.md` uses the legal name `Martin Kane` for proprietary visual assets.
 
 ## Project layout
 

@@ -83,6 +83,23 @@ test("extractPlainTextFromMarkdown includes image hover titles used as captions"
   assert.doesNotMatch(plainText, /Link hover title|\{:|small|wrap|https?:\/\//);
 });
 
+test("extractPlainTextFromMarkdown strips malformed unclosed image attribute lists", () => {
+  const markdown = [
+    "# Trip",
+    "",
+    "![A](img/a.png){: .small .left .wrap",
+    "",
+    "[![B](img/b.png)](https://example.com){: .large .right",
+    "",
+    "Next paragraph.",
+  ].join("\n");
+
+  const plainText = extractPlainTextFromMarkdown(markdown);
+
+  assert.equal(plainText, "Trip A B Next paragraph.");
+  assert.doesNotMatch(plainText, /\{:|small|wrap|large|right/);
+});
+
 test("extractPlainTextFromMarkdown handles empty input", () => {
   assert.equal(extractPlainTextFromMarkdown(""), "");
   assert.equal(extractPlainTextFromMarkdown(null), "");

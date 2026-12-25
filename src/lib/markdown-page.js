@@ -79,45 +79,11 @@ function createUniqueSlugFactory() {
   };
 }
 
-function extractPageTitle(markdownSource, fallbackTitle) {
-  const lines = String(markdownSource).replace(/\r\n/g, "\n").split("\n");
-
-  for (const line of lines) {
-    const match = line.match(/^#\s+(.*?)\s*#*\s*$/);
-    if (match) {
-      const title = stripMarkdownFormatting(match[1]);
-      if (title) {
-        return title;
-      }
-    }
-  }
-
-  return fallbackTitle;
-}
-
-function removeFirstTopLevelHeading(markdownSource) {
-  const lines = String(markdownSource).replace(/\r\n/g, "\n").split("\n");
-  let removed = false;
-  const remainingLines = [];
-
-  for (const line of lines) {
-    if (!removed && /^#\s+/.test(line)) {
-      removed = true;
-      continue;
-    }
-    remainingLines.push(line);
-  }
-
-  return remainingLines.join("\n").replace(/^\n+/, "");
-}
-
-function extractNavigationItems(markdownSource) {
-  const lines = String(markdownSource).replace(/\r\n/g, "\n").split("\n");
-  const createUniqueSlug = createUniqueSlugFactory();
-  const navigationItems = [];
+function forEachUnfencedLine(lines, visitLine) {
   let activeFenceMarker = null;
 
-  for (const line of lines) {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
     const fenceMatch = line.match(/^(```+|~~~+)/);
     if (fenceMatch) {
       const marker = fenceMatch[1][0];
@@ -133,19 +99,63 @@ function extractNavigationItems(markdownSource) {
       continue;
     }
 
+    visitLine(line, index);
+  }
+}
+
+function findFirstTopLevelHeadingIndex(markdownSource) {
+  const lines = String(markdownSource).replace(/\r\n/g, "\n").split("\n");
+  let headingIndex = -1;
+
+  forEachUnfencedLine(lines, (line, index) => {
+    if (headingIndex === -1 && /^#\s+/.test(line)) {
+      headingIndex = index;
+    }
+  });
+
+  return { lines, headingIndex };
+}
+
+function extractPageTitle(markdownSource, fallbackTitle) {
+  const { lines, headingIndex } = findFirstTopLevelHeadingIndex(markdownSource);
+  if (headingIndex === -1) {
+    return fallbackTitle;
+  }
+
+  const match = lines[headingIndex].match(/^#\s+(.*?)\s*#*\s*$/);
+  const title = match ? stripMarkdownFormatting(match[1]) : "";
+  return title || fallbackTitle;
+}
+
+function removeFirstTopLevelHeading(markdownSource) {
+  const { lines, headingIndex } = findFirstTopLevelHeadingIndex(markdownSource);
+  if (headingIndex === -1) {
+    return lines.join("\n").replace(/^\n+/, "");
+  }
+
+  const remainingLines = lines.filter((line, index) => index !== headingIndex);
+  return remainingLines.join("\n").replace(/^\n+/, "");
+}
+
+function extractNavigationItems(markdownSource) {
+  const lines = String(markdownSource).replace(/\r\n/g, "\n").split("\n");
+  const createUniqueSlug = createUniqueSlugFactory();
+  const navigationItems = [];
+
+  forEachUnfencedLine(lines, (line) => {
     const headingMatch = line.match(HEADING_PATTERN);
     if (!headingMatch) {
-      continue;
+      return;
     }
 
     const level = headingMatch[1].length;
     if (level !== 2 && level !== 3) {
-      continue;
+      return;
     }
 
     const text = stripMarkdownFormatting(headingMatch[2]);
     if (!text) {
-      continue;
+      return;
     }
 
     navigationItems.push({
@@ -153,7 +163,7 @@ function extractNavigationItems(markdownSource) {
       text,
       id: createUniqueSlug(text),
     });
-  }
+  });
 
   return navigationItems;
 }
@@ -218,24 +228,43 @@ function parseImageLayoutBody(body) {
   return layout;
 }
 
-function consumeLeadingImageLayout(rawText) {
+function consumeImageAttributeList(rawText) {
   const text = String(rawText == null ? "" : rawText);
-  const match = text.match(/^\s*\{:\s*([^}]*)\s*\}/);
-  if (!match) {
-    return null;
+  const validMatch = text.match(/^\s*\{:\s*([^}]*)\s*\}/);
+  if (validMatch) {
+    return {
+      layout: parseImageLayoutBody(validMatch[1]),
+      matchedLength: validMatch[0].length,
+      remainingRaw: text.slice(validMatch[0].length),
+      malformed: false,
+      raw: validMatch[0].trim(),
+    };
   }
 
-  return {
-    layout: parseImageLayoutBody(match[1]),
-    matchedLength: match[0].length,
-    remainingRaw: text.slice(match[0].length),
-  };
+  const malformedMatch = text.match(/^\s*\{:[^\n}]*/);
+  if (malformedMatch) {
+    return {
+      layout: getDefaultImageLayout(),
+      matchedLength: malformedMatch[0].length,
+      remainingRaw: text.slice(malformedMatch[0].length),
+      malformed: true,
+      raw: malformedMatch[0].trim(),
+    };
+  }
+
+  return null;
+}
+
+function recordMalformedImageAttributeList(consumed, contentWarnings) {
+  if (consumed && consumed.malformed && Array.isArray(contentWarnings)) {
+    contentWarnings.push({ value: consumed.raw });
+  }
 }
 
 function parseImageLayoutAttributeList(rawAttributeList) {
   const rawText = String(rawAttributeList == null ? "" : rawAttributeList);
-  const consumed = consumeLeadingImageLayout(rawText);
-  if (!consumed || rawText.slice(consumed.matchedLength).trim() !== "") {
+  const consumed = consumeImageAttributeList(rawText);
+  if (!consumed || consumed.malformed || consumed.remainingRaw.trim() !== "") {
     return null;
   }
 
@@ -250,7 +279,7 @@ function getDefaultImageLayout() {
   };
 }
 
-function extractImageBlocks(tokens) {
+function extractImageBlocks(tokens, contentWarnings) {
   if (!Array.isArray(tokens) || tokens.length === 0) {
     return null;
   }
@@ -275,9 +304,13 @@ function extractImageBlocks(tokens) {
     const nextToken = tokens[nextIndex];
 
     if (nextToken && nextToken.type === "text" && typeof nextToken.raw === "string") {
-      const parsedLayout = parseImageLayoutAttributeList(nextToken.raw);
-      if (parsedLayout) {
-        layout = parsedLayout;
+      const consumedLayout = consumeImageAttributeList(nextToken.raw);
+      if (consumedLayout) {
+        if (consumedLayout.remainingRaw.trim() !== "") {
+          return null;
+        }
+        layout = consumedLayout.layout;
+        recordMalformedImageAttributeList(consumedLayout, contentWarnings);
         nextIndex += 1;
       } else if (String(nextToken.raw).trim() !== "") {
         return null;
@@ -309,6 +342,10 @@ function resolveContentImageSource(source) {
 
 function wrapImageInFullSizeLink(imageHtml, imageToken) {
   const resolvedSource = resolveContentImageSource(imageToken.href);
+  if (/^data:/i.test(resolvedSource.trim())) {
+    return imageHtml;
+  }
+
   return `<a class="image-link" href="${escapeHtmlAttribute(resolvedSource)}" target="_blank" rel="noopener noreferrer">${imageHtml}</a>`;
 }
 
@@ -343,7 +380,16 @@ function renderImageBlock(imageToken, layout) {
   return `<p class="${wrapperClasses.join(" ")}">${linkedImageHtml}</p>\n`;
 }
 
-function createMarkdownRenderer(navigationItems) {
+function linkContainsImage(token) {
+  return Boolean(
+    token &&
+    token.type === "link" &&
+    Array.isArray(token.tokens) &&
+    token.tokens.some((innerToken) => innerToken && innerToken.type === "image")
+  );
+}
+
+function createMarkdownRenderer(navigationItems, contentWarnings) {
   const renderer = new marked.Renderer();
   const headingIdsByKey = new Map();
 
@@ -406,17 +452,22 @@ function createMarkdownRenderer(navigationItems) {
     let index = 0;
     while (index < tokens.length) {
       const token = tokens[index];
+      const nextToken = tokens[index + 1];
+      const nextTextRaw = nextToken && nextToken.type === "text" && typeof nextToken.raw === "string"
+        ? nextToken.raw
+        : null;
+
       if (token && token.type === "image") {
         let layout = getDefaultImageLayout();
-        const nextToken = tokens[index + 1];
         let consumedAttributeToken = false;
         let trailingTextToken = null;
 
-        if (nextToken && nextToken.type === "text" && typeof nextToken.raw === "string") {
-          const consumedLayout = consumeLeadingImageLayout(nextToken.raw);
+        if (nextTextRaw !== null) {
+          const consumedLayout = consumeImageAttributeList(nextTextRaw);
           if (consumedLayout) {
             layout = consumedLayout.layout;
             consumedAttributeToken = true;
+            recordMalformedImageAttributeList(consumedLayout, contentWarnings);
             if (consumedLayout.remainingRaw.trim() !== "") {
               trailingTextToken = {
                 ...nextToken,
@@ -434,6 +485,23 @@ function createMarkdownRenderer(navigationItems) {
           inlineBuffer.push(trailingTextToken);
         }
         continue;
+      }
+
+      if (linkContainsImage(token) && nextTextRaw !== null) {
+        const ignoredLayout = consumeImageAttributeList(nextTextRaw);
+        if (ignoredLayout) {
+          inlineBuffer.push(token);
+          index += 2;
+          recordMalformedImageAttributeList(ignoredLayout, contentWarnings);
+          if (ignoredLayout.remainingRaw.trim() !== "") {
+            inlineBuffer.push({
+              ...nextToken,
+              raw: ignoredLayout.remainingRaw,
+              text: ignoredLayout.remainingRaw,
+            });
+          }
+          continue;
+        }
       }
 
       inlineBuffer.push(token);
@@ -467,14 +535,14 @@ function createMarkdownRenderer(navigationItems) {
 
   renderer.paragraph = function renderParagraph(token) {
     const tokens = token.tokens || [];
-    const imageBlocks = extractImageBlocks(tokens);
+    const imageBlocks = extractImageBlocks(tokens, contentWarnings);
     if (imageBlocks) {
       return imageBlocks
         .map((imageBlock) => renderImageBlock(imageBlock.imageToken, imageBlock.layout))
         .join("");
     }
 
-    const hasImage = tokens.some((t) => t && t.type === "image");
+    const hasImage = tokens.some((t) => t && (t.type === "image" || linkContainsImage(t)));
     if (hasImage) {
       return renderMixedParagraph(tokens, this.parser);
     }
@@ -485,8 +553,8 @@ function createMarkdownRenderer(navigationItems) {
   return renderer;
 }
 
-function renderMarkdownToHtml(markdownSource, navigationItems) {
-  const renderer = createMarkdownRenderer(navigationItems);
+function renderMarkdownToHtml(markdownSource, navigationItems, contentWarnings) {
+  const renderer = createMarkdownRenderer(navigationItems, contentWarnings);
   return marked.parse(String(markdownSource).replace(/\r\n/g, "\n"), {
     gfm: true,
     renderer,
@@ -496,15 +564,21 @@ function renderMarkdownToHtml(markdownSource, navigationItems) {
 function parseMarkdownPage(markdownSource, options) {
   const settings = options || {};
   const fallbackTitle = settings.fallbackTitle || "Untitled";
+  const contentWarnings = [];
   const pageTitle = extractPageTitle(markdownSource, fallbackTitle);
   const navigationItems = extractNavigationItems(markdownSource);
   const markdownWithoutTopLevelTitle = removeFirstTopLevelHeading(markdownSource);
-  const contentHtml = renderMarkdownToHtml(markdownWithoutTopLevelTitle, navigationItems);
+  const contentHtml = renderMarkdownToHtml(
+    markdownWithoutTopLevelTitle,
+    navigationItems,
+    contentWarnings
+  );
 
   return {
     title: pageTitle,
     navigationItems,
     contentHtml,
+    contentWarnings,
   };
 }
 

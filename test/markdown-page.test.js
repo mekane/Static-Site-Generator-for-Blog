@@ -295,3 +295,95 @@ test("parseMarkdownPage opens full-size images in a new tab without double-wrapp
   );
   assert.doesNotMatch(page.contentHtml, /<a[^>]*image-link[^>]*><a/);
 });
+
+test("extractPageTitle and parseMarkdownPage ignore headings inside fenced code", () => {
+  const markdown = [
+    "```bash",
+    "# install deps",
+    "npm install",
+    "```",
+    "",
+    "# Real Title",
+    "",
+    "## Section",
+    "",
+    "Text.",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.equal(extractPageTitle(markdown, "Fallback"), "Real Title");
+  assert.equal(page.title, "Real Title");
+  assert.match(page.contentHtml, /<pre><code class="language-bash"># install deps\nnpm install\n<\/code><\/pre>/);
+  assert.doesNotMatch(page.contentHtml, /<h1>/);
+  assert.equal(page.contentHtml.match(/<h2/g).length, 1);
+});
+
+test("parseMarkdownPage ignores IALs after author-linked images without emitting raw text", () => {
+  const markdown = [
+    "# Images",
+    "",
+    "[![A](a.jpg)](https://example.com/gallery){: .small .left .wrap } after.",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p><a href="https:\/\/example\.com\/gallery"><img src="img\/a\.jpg" alt="A"><\/a> after\.<\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /\{:/);
+  assert.deepEqual(page.contentWarnings, []);
+});
+
+test("parseMarkdownPage strips unclosed IALs and records content warnings", () => {
+  const markdown = [
+    "# Images",
+    "",
+    "![A](a.jpg){: .small .left .wrap",
+    "",
+    "Next paragraph.",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><a class="image-link" href="img\/a\.jpg" target="_blank" rel="noopener noreferrer"><img src="img\/a\.jpg" alt="A"><\/a><\/p>\n<p>Next paragraph\.<\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /\{:|small|wrap/);
+  assert.deepEqual(page.contentWarnings, [{ value: "{: .small .left .wrap" }]);
+});
+
+test("parseMarkdownPage strips unclosed IALs after author-linked images with a warning", () => {
+  const markdown = [
+    "# Images",
+    "",
+    "[![A](a.jpg)](https://example.com){: .small .wrap",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p><a href="https:\/\/example\.com"><img src="img\/a\.jpg" alt="A"><\/a><\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /\{:/);
+  assert.deepEqual(page.contentWarnings, [{ value: "{: .small .wrap" }]);
+});
+
+test("parseMarkdownPage does not wrap data image URLs in full-size links", () => {
+  const markdown = [
+    "# Images",
+    "",
+    "![Inline](data:image/png;base64,AAAA){: .small }",
+  ].join("\n");
+
+  const page = parseMarkdownPage(markdown, { fallbackTitle: "Fallback" });
+
+  assert.match(
+    page.contentHtml,
+    /<p class="image-block image-align-center"><img src="data:image\/png;base64,AAAA" alt="Inline" class="image-size-small"><\/p>/
+  );
+  assert.doesNotMatch(page.contentHtml, /image-link/);
+});
